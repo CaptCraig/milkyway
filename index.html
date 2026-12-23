@@ -315,9 +315,9 @@ function draw() {
   // labels, most important first, skipping any that would overlap
   const boxes = split() ? [[0,0,W,X0<250?88:34],[0,H-70,W,H]] : [[0,0,220,80],[W-170,0,W,60],[0,H-70,W,H]];
   const label = (t,p,c,size=14,force) => { const q=proj(p); if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) return;
-    ov.font=`500 ${size}px Jost,Futura,system-ui,sans-serif`; const w=ov.measureText(t).width; let x=q[0]+9; if (x+w>W-6) x=q[0]-9-w; const y=q[1];
-    const b=[x-3,y-size*.7,x+w+3,y+size*.7]; if (!force&&(b[0]<0||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))) return;
-    boxes.push(b); each((e,tint) => { const X=x+shift(e,q[2]); if (!tint) { ov.lineWidth=3.5; ov.strokeStyle='#0c0914'; ov.lineJoin='round'; ov.strokeText(t,X,y+size*.35); } ov.fillStyle=tint||c; ov.fillText(t,X,y+size*.35); }); };
+    ov.font=`500 ${size}px Jost,Futura,system-ui,sans-serif`; const w=ov.measureText(t).width; const at=[[q[0]+9,q[1]],[q[0]-9-w,q[1]],[q[0]-w/2,q[1]-size-4],[q[0]-w/2,q[1]+size+4]].map(([x,y])=>({x,y,b:[x-3,y-size*.7,x+w+3,y+size*.7]}));
+    const free=k=>k.b[0]>=0&&k.b[2]<=W&&!boxes.some(o=>k.b[0]<o[2]&&k.b[2]>o[0]&&k.b[1]<o[3]&&k.b[3]>o[1]), spot=at.find(free)||(force&&(at[0].b[2]>W?at[1]:at[0])); if (!spot) return;
+    const {x,y,b}=spot; boxes.push(b); each((e,tint) => { const X=x+shift(e,q[2]); if (!tint) { ov.lineWidth=3.5; ov.strokeStyle='#0c0914'; ov.lineJoin='round'; ov.strokeText(t,X,y+size*.35); } ov.fillStyle=tint||c; ov.fillText(t,X,y+size*.35); }); };
   if (picked && !(picked.k==='gc'&&z>=200)) { const q=proj(picked.p); if (q) { each((e,tint) => { ov.beginPath(); ov.arc(q[0]+shift(e,q[2]),q[1],13,0,7); ov.strokeStyle=tint||'#ff7fb6'; ov.lineWidth=2; ov.stroke(); }); label(picked.title,[...picked.p],'#fff',15,true); } }
   if (z>20) homeMark(z, label);
   if (z<200) label('Sun',[0,0,0],'#fff2a8',16);
@@ -355,12 +355,21 @@ const st = $('stage'), pts = new Map(); let moved = 0, wheelAt = 0;
 /* Zoom heads for the object nearest the fingers. aim() picks it at the start of a gesture and moves
    the orbit center to its depth without moving the eye, so there is always something to arrive at. */
 let focus = null, lastAim = null;
+/* Near the Sun, step size must follow the local scale, not the distance of whatever lies behind it.
+   reach() is the farthest depth the orbit center may take: the Sun's own depth while it is in view, else about the eye's distance from it. */
+function reach(x, y) {
+  const b = B = basis(), e = Math.hypot(...b.eye); if (e>2) return Infinity;
+  const far = Math.max(e*1.25, NEAREST*4), q = proj([0,0,0]); if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) return far;
+  const past = q[2]<NEAREST*1.6 && x!==undefined && Math.hypot(q[0]-x,q[1]-y)>60;   // at the Sun, aiming elsewhere: go on by
+  return past ? far : Math.min(far, Math.max(q[2],NEAREST));
+}
+function settle() { if (picked) return; const m = reach(); if (cam.d>m) { cam.t = B.eye.map((v,i)=>v+B.fw[i]*m); cam.d = m; } }
 function aim(x, y) {
   B = basis(); let best=null, bd=1e9;
   for (const o of objs) { if (!shown(o)) continue; const q=proj(o.p); if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) continue;
-    const d=Math.hypot(q[0]-x,q[1]-y)-(o===lastAim?120:o.k==='sun'||o.k==='gc'||o.k==='near'?40:0); if (d<bd) { bd=d; best=[o,q]; } }
-  focus = {x, y}; if (!best) return;
-  const w = best[1][2]; cam.t = B.eye.map((v,i)=>v+B.fw[i]*w); cam.d = w;
+    const raw=Math.hypot(q[0]-x,q[1]-y), d=raw-(o.k==='sun'&&raw<50?200:o===lastAim?120:o.k==='sun'||o.k==='gc'||o.k==='near'?40:0); if (d<bd) { bd=d; best=[o,q]; } }
+  focus = {x, y}; if (!best) return settle();
+  const w = Math.min(best[1][2], reach(x,y)); cam.t = B.eye.map((v,i)=>v+B.fw[i]*w); cam.d = w;
   if (bd<60) { focus = {x:best[1][0], y:best[1][1]}; lastAim = best[0]; }
 }
 const NEAREST = .0006, FARTHEST = 3000;
@@ -389,7 +398,7 @@ function doPinch() {
   Object.assign(two, now);
 }
 const startTwo = () => { two = null; if (pts.size<2) return; const [a,b]=[...pts.values()], d=Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])); two = {d0:d, d, live:false, sx:(a[0]+b[0])/2, sy:(a[1]+b[1])/2}; };
-st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); if (pts.size===1) moved=0; else moved=99; touch(); startTwo(); });
+st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); if (pts.size===1) moved=0; else moved=99; touch(); settle(); startTwo(); });
 st.addEventListener('pointermove', e => {
   const o = pts.get(e.pointerId); if (!o) return; const dx=e.clientX-o[0], dy=e.clientY-o[1]; moved += Math.abs(dx)+Math.abs(dy);
   pts.set(e.pointerId,[e.clientX,e.clientY]);
