@@ -3,7 +3,7 @@
 An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 
 - `index.html` is the map itself.
-- `photos/` holds the pictures shown when an object is selected.
+- `sky/` holds the pictures hung in space, one per Messier object plus 47 Tucanae (`mtuc.jpg`) and Omega Centauri (`moc.jpg`). M43 is in M42's picture; M32 and M110 are in M31's.
 - `card.html` is the small moving preview shown on the captcraig.net home page.
 
 ## Data credits
@@ -20,26 +20,17 @@ An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 - **Other Messier objects:** positions and sizes from OpenNGC by Mattia Verga (https://github.com/mattiaverga/OpenNGC), licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); values were rounded, and the Sombrero's disk was flattened to match its nearly edge-on tilt. Distances are approximate, mostly midpoints of the ranges in Wikipedia's List of Messier objects.
 - **Simulated clusters (M13 and Omega Centauri):** core radius, concentration and flattening from the Harris catalog of globular clusters (Harris 1996, 2010 edition), with the King (1962) density law.
 
-## Photo credits
+## Picture credits
 
-- `photos/m45.jpg`: NASA, ESA, AURA/Caltech, Palomar Observatory. Science team: D. Soderblom and E. Nelan (STScI), F. Benedict and B. Arthur (U. Texas), and B. Jones (Lick Obs.). https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg (public domain; resized)
-- `photos/m13.jpg`: NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: C. Bailyn (Yale University), W. Lewin (Massachusetts Institute of Technology), A. Sarajedini (University of Florida), and W. van Altena (Yale University). https://science.nasa.gov/image-detail/m13-xlarge_web/ (cropped slightly and resized)
-- `photos/m1.jpg`: NASA, ESA, J. Hester and A. Loll (Arizona State University). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/ (resized)
-- `photos/m8.jpg`: NASA, ESA, M. Mutchler (Space Telescope Science Institute); Processing: Gladys Kober (NASA/Catholic University of America). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/ (resized)
-- `photos/m16.jpg`: NASA, ESA and the Hubble Heritage Team (STScI/AURA). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/ (resized)
-- `photos/m17.jpg`: NASA, ESA, and A. Kraus (The University of Texas at Austin); Processing: Gladys Kober (NASA/Catholic University of America). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/ (resized)
-- `photos/m20.jpg`: NASA, ESA and the Hubble Heritage Team (AURA/STScI); Acknowledgment: F. Yusef-Zadeh (Northwestern Univ.). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-20/ (resized)
-- `photos/m27.jpg`: NASA/ESA and the Hubble Heritage Team (STScI/AURA). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-27/ (resized)
-- `photos/m42.jpg`: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/ (resized)
-- `photos/m43.jpg`: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-43/ (resized)
-- `photos/m57.jpg`: NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-57/ (resized)
-- `photos/m76.jpg`: NASA, ESA, STScI. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-76/ (resized)
-- `photos/m31.jpg`: NASA, ESA, J. Dalcanton, B.F. Williams and L.C. Johnson (University of Washington), the PHAT team and R. Gendler. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/ (resized)
-- `photos/m51.jpg`: NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/ (resized)
-- `photos/m82.jpg`: NASA, ESA, and the Hubble Heritage Team (STScI/AURA); Acknowledgment: J. Gallagher, M. Mountain and P. Puxley. https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-82/ (resized)
-- `photos/m104.jpg`: NASA and The Hubble Heritage Team (STScI/AURA). https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/ (resized)
-- `photos/omega-centauri.jpg`: ESO, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). https://www.eso.org/public/images/eso0844a/ (resized)
+Every picture in `sky/` is an adapted cutout: made with the hips2fits service of CDS, Strasbourg (https://alasky.cds.unistra.fr/hips-image-services/hips2fits), then darkened at the background, given soft round edges, and resized.
+
+- **Digitized Sky Survey (DSS2), colored by CDS:** all nebulae except M57 and M76, all open clusters, most globular clusters, and M31, M33, M77, M83 and M104. The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. The images are copyright AURA, Caltech, the UK SERC/PPARC (now STFC) and the Anglo-Australian Observatory, and are licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): **free for non-commercial use, with credit, and adapted versions carry the same license.** That applies to these files.
+- **Sloan Digital Sky Survey (SDSS DR9):** the other galaxies, and globular clusters M2, M3, M5, M13, M15 and M92. https://www.sdss.org
+- **Pan-STARRS1 (PS1):** M57 and M76, and detail inside the burned-out centers of M1, M8, M20 and M27. The PS1 Surveys were made possible through contributions of the institutions listed at https://outerspace.stsci.edu/display/PANSTARRS
+- **SDSS** also supplies the center of M42 and M43, and **2MASS** (University of Massachusetts and IPAC/Caltech, funded by NASA and NSF) the shading in the centers of M22, M28, M62, 47 Tucanae and Omega Centauri.
+
+Colors of the nebulae were adjusted to look closer to natural: the surveys use filters that show hydrogen as orange or green.
 
 ## What is measured and what is not
 
-Cluster, star, satellite and stream positions come from the catalogs above. The spiral arms are curves from a model. The disk glow, the central bar, and the disks of Andromeda and Triangulum are drawn by formula so their shapes are easy to see. The glows of the nebulae and the disks of the other Messier galaxies are drawn by formula from their real position, size and tilt. The individual stars shown inside M13 and Omega Centauri are invented; only the clusters' position, size and overall shape are real.
+Cluster, star, satellite and stream positions come from the catalogs above. The spiral arms are curves from a model. The disk glow, the central bar, and the disks of Andromeda and Triangulum are drawn by formula so their shapes are easy to see. The pictures of the Messier objects are real, and sit at their real place, size and tilt as seen from Earth. A picture is flat, so away from Earth's side it fades, and the glows of the nebulae and the disks of the galaxies are drawn by formula instead. The individual stars shown inside M13 and Omega Centauri are invented; only the clusters' position, size and overall shape are real.

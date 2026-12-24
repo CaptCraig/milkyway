@@ -58,15 +58,11 @@ header p{margin:4px 0 0;font-size:15px;color:var(--dim)}
 #card p{margin:0 0 4px;color:var(--dim);font-size:15px}
 #card p b{color:var(--ink);font-weight:500}
 #card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;border:0;background:none;font-size:22px}
-#fly,#see,#from{margin-top:8px}
-#card{z-index:4}#sheet,#sheet3{z-index:5}#card:has(.big){z-index:6}
+#fly,#from{margin-top:8px}
+#card{z-index:4}#sheet,#sheet3{z-index:5}
 #card{max-height:calc(100dvh - 150px);overflow-y:auto}
-#shot{margin:8px 0 0}
-#shot img{display:block;width:100%;max-height:36dvh;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#0c0914}
-#shot figcaption{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.3}
-#shot a{color:var(--ink)}
-#shot.big{position:fixed;inset:0;z-index:9;margin:0;padding:12px;background:#0c0914;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#shot.big img{width:auto;max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;cursor:zoom-out}
+#card #pic{font-size:13px;margin-top:8px;line-height:1.35}
+#pic a{color:var(--ink)}
 #drag{position:fixed;right:16px;bottom:76px}
 #sheet{right:16px;top:64px;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 144px);overflow-y:auto;padding:14px 16px}
 #sheet label.row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -166,7 +162,7 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 <div id="kinds"></div>
 <div id="hits" aria-live="polite"></div>
 </section>
-<section id="card" hidden aria-live="polite"><button class="x" aria-label="Close">×</button><h2></h2><div id="facts"></div><figure id="shot" hidden><img alt=""><figcaption><span id="shotAbout"></span> Credit: <a></a></figcaption></figure><button id="fly">Fly there</button> <button id="from">See from the Sun</button> <button id="see" hidden>Earth photo</button></section>
+<section id="card" hidden aria-live="polite"><button class="x" aria-label="Close">×</button><h2></h2><div id="facts"></div><p id="pic" hidden></p><button id="fly">Fly there</button> <button id="from">See from the Sun</button></section>
 <button id="drag"></button>
 <nav id="views" aria-label="Views"><a href="https://captcraig.net/">⌂ Home</a></nav>
 
@@ -245,26 +241,135 @@ const SIM = {
   'NGC 5139':{ra:201.697, de:-47.480, rc:2.37, c:1.31, e:.17, stars:16000, dot:.85, fly:.13},
   'NGC 6205':{ra:250.423, de:36.460, rc:.62, c:1.53, e:.11, stars:9000, dot:.42, fly:.06}
 };
-const PHOTO = {
-  'NGC 1952':{src:'photos/m1.jpg', credit:"NASA, ESA, J. Hester and A. Loll (Arizona State University)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/', about:"The wreck of a star seen exploding in 1054."},
-  'NGC 6523':{src:'photos/m8.jpg', credit:"NASA, ESA, M. Mutchler (Space Telescope Science Institute); Processing: Gladys Kober (NASA/Catholic University of America)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/', about:"Hubble’s close-up of gas and dust inside it."},
-  'NGC 6611':{src:'photos/m16.jpg', credit:"NASA, ESA and the Hubble Heritage Team (STScI/AURA)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/', about:"The Pillars of Creation, deep inside the nebula."},
-  'NGC 6618':{src:'photos/m17.jpg', credit:"NASA, ESA, and A. Kraus (The University of Texas at Austin); Processing: Gladys Kober (NASA/Catholic University of America)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/', about:"Part of the nebula, in infrared light."},
-  'NGC 6514':{src:'photos/m20.jpg', credit:"NASA, ESA and the Hubble Heritage Team (AURA/STScI); Acknowledgment: F. Yusef-Zadeh (Northwestern Univ.)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-20/', about:"The center, where dust lanes meet."},
-  'NGC 6853':{src:'photos/m27.jpg', credit:"NASA/ESA and the Hubble Heritage Team (STScI/AURA)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-27/', about:"Knots of gas in one part of the nebula."},
-  'NGC 1976':{src:'photos/m42.jpg', credit:"NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/', about:"M43 is the round patch at upper left."},
-  'NGC 1982':{src:'photos/m43.jpg', credit:"NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-43/', about:"A corner of the Orion Nebula lit by one bright star."},
-  'NGC 6720':{src:'photos/m57.jpg', credit:"NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-57/', about:"Gas shed by a dying star, still visible at the center."},
-  'NGC 650':{src:'photos/m76.jpg', credit:"NASA, ESA, STScI", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-76/', about:"Gas shed by a dying star."},
-  'M31':{src:'photos/m31.jpg', credit:"NASA, ESA, J. Dalcanton, B.F. Williams and L.C. Johnson (University of Washington), the PHAT team and R. Gendler", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/', about:"Part of the disk, with the bright core at left."},
-  'NGC 5194':{src:'photos/m51.jpg', credit:"NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/', about:"With its small companion, NGC 5195."},
-  'NGC 3034':{src:'photos/m82.jpg', credit:"NASA, ESA, and the Hubble Heritage Team (STScI/AURA); Acknowledgment: J. Gallagher, M. Mountain and P. Puxley", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-82/', about:"Red plumes of gas blowing out of the disk."},
-  'NGC 4594':{src:'photos/m104.jpg', credit:"NASA and The Hubble Heritage Team (STScI/AURA)", href:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/', about:"Nearly edge-on, with its dark rim of dust."},
-
-  'Melotte 22':{src:'photos/m45.jpg', credit:'NASA, ESA, AURA/Caltech, Palomar Observatory', href:'https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg', about:'Alcyone is the bright star left of center, with Atlas and Pleione at far left. The blue haze is dust lit by the stars.'},
-  'NGC 5139':{src:'photos/omega-centauri.jpg', credit:'ESO', href:'https://www.eso.org/public/images/eso0844a/', about:'The central part, about as wide as the full moon looks.'},
-  'NGC 6205':{src:'photos/m13.jpg', credit:'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)', href:'https://science.nasa.gov/image-detail/m13-xlarge_web/', about:'Hubble’s close-up of the crowded core.'}
-};
+/* Wide-field pictures hung in space, one per object, made from sky surveys. Key: Messier number.
+   [width of the square in degrees, RA and Dec of its center, survey, turn in degrees (optional), file (optional), credit (optional)]
+   North is up and east is left before any turn. The files are sky/m42.jpg and so on, with black, feathered edges. */
+const PIX = {"58":[0.1333,189.4313,11.8182,"S"],
+  "59":[0.1333,190.5093,11.647,"S"],
+  "99":[0.1333,184.7067,14.4165,"S"],
+  "105":[0.1333,161.9566,12.5816,"S"],
+  "108":[0.1333,167.879,55.6741,"S"],
+  "60":[0.2,190.9166,11.5527,"S"],
+  "61":[0.2,185.4787,4.4736,"S"],
+  "65":[0.2,169.733,13.0924,"S"],
+  "84":[0.2,186.2656,12.887,"S"],
+  "85":[0.2,186.3505,18.1915,"S"],
+  "87":[0.2,187.7059,12.3911,"S"],
+  "91":[0.2,188.8602,14.4963,"S"],
+  "94":[0.2,192.7211,41.1204,"S"],
+  "95":[0.2,160.9904,11.7038,"S"],
+  "100":[0.2,185.7285,15.8218,"S"],
+  "102":[0.2,226.6232,55.7633,"S"],
+  "49":[0.3,187.4448,8.0005,"S"],
+  "63":[0.3,198.9555,42.0293,"S"],
+  "64":[0.3,194.1818,21.683,"S"],
+  "66":[0.3,170.0623,12.9915,"S"],
+  "74":[0.3,24.174,15.7837,"S"],
+  "109":[0.3,179.3999,53.3745,"S"],
+  "86":[0.3,186.5489,12.9462,"S"],
+  "88":[0.3,187.9965,14.4204,"S"],
+  "89":[0.3,188.9159,12.5563,"S"],
+  "90":[0.3,189.2075,13.1629,"S"],
+  "96":[0.3,161.6906,11.8199,"S"],
+  "98":[0.3,183.4512,14.9003,"S"],
+  "28":[0.1333,276.137,-24.8698,"D"],
+  "29":[0.1333,305.9907,38.5077,"D"],
+  "40":[0.1333,185.5671,58.0844,"D"],
+  "54":[0.1333,283.7636,-30.4785,"D"],
+  "72":[0.1333,313.3663,-12.5371,"D"],
+  "73":[0.1333,314.7332,-12.6355,"D"],
+  "9":[0.2,259.7991,-18.5162,"D"],
+  "18":[0.2,274.9937,-17.102,"D"],
+  "19":[0.2,255.657,-26.2679,"D"],
+  "21":[0.2,271.056,-22.4901,"D"],
+  "26":[0.2,281.3278,-9.3836,"D"],
+  "36":[0.2,84.0739,34.1407,"D"],
+  "56":[0.2,289.148,30.1845,"D"],
+  "62":[0.2,255.3025,-30.1124,"D"],
+  "68":[0.2,189.8667,-26.743,"D"],
+  "69":[0.2,277.8468,-32.348,"D"],
+  "70":[0.2,280.8027,-32.2919,"D"],
+  "71":[0.2,298.4421,18.7784,"D"],
+  "77":[0.2,40.6696,-0.0133,"D"],
+  "79":[0.2,81.0441,-24.5242,"D"],
+  "80":[0.2,244.2605,-22.9751,"D"],
+  "107":[0.2,248.133,-13.0536,"D"],
+  "75":[0.2,301.5202,-21.9222,"D"],
+  "78":[0.2,86.6909,0.0793,"D"],
+  "2":[0.36,323.3625,-0.8233,"S"],
+  "10":[0.3,254.2875,-4.0993,"D"],
+  "11":[0.3,282.775,-6.27,"D"],
+  "12":[0.3,251.8105,-1.9478,"D"],
+  "14":[0.3,264.4007,-3.2459,"D"],
+  "15":[0.36,322.4932,12.1668,"S"],
+  "30":[0.3,325.0918,-23.1791,"D"],
+  "37":[0.3,88.0765,32.553,"D"],
+  "38":[0.3,82.177,35.8549,"D"],
+  "41":[0.3,101.4998,-20.7542,"D"],
+  "52":[0.3,351.2017,61.5932,"D"],
+  "53":[0.3,198.2301,18.1691,"D"],
+  "3":[0.36,205.5468,28.3754,"S"],
+  "5":[0.36,229.6406,2.0827,"S"],
+  "6":[0.45,265.0865,-32.2542,"D"],
+  "13":[0.36,250.4235,36.4613,"S"],
+  "22":[0.45,279.1008,-23.9034,"D"],
+  "23":[0.45,269.2699,-18.9853,"D"],
+  "50":[0.45,105.6686,-8.364,"D"],
+  "92":[0.36,259.2803,43.1365,"S"],
+  "93":[0.45,116.1218,-23.8531,"D"],
+  "55":[0.45,294.9975,-30.9621,"D"],
+  "103":[0.45,23.3409,60.658,"D"],
+  "oc":[0.45,201.6968,-47.4796,"D"],
+  "34":[0.8,40.5308,42.7461,"D"],
+  "35":[0.8,92.2711,24.3386,"D"],
+  "46":[0.8,115.4451,-14.81,"D"],
+  "47":[0.8,114.1459,-14.4826,"D"],
+  "tuc":[0.8,6.0236,-72.0813,"D"],
+  "67":[0.8,132.8339,11.8119,"D"],
+  "4":[0.9,245.8975,-26.5255,"D"],
+  "25":[0.9,277.94,-19.11,"D"],
+  "48":[0.9,123.4299,-5.7504,"D"],
+  "39":[0.9,322.9513,48.4382,"D"],
+  "7":[2.4,268.46,-34.79,"D"],
+  "24":[2.4,274.2338,-18.5146,"D"],
+  "44":[2.4,130.05,19.62,"D"],
+  "42":[2.0,83.8187,-5.3897,"D+"],
+  "8":[1.4167,270.922,-24.3802,"D+"],
+  "20":[0.6,270.6755,-22.9719,"D+"],
+  "17":[0.7,275.1963,-16.1715,"D"],
+  "16":[0.8,274.7,-13.8,"D"],
+  "31":[3.4,10.6847,41.269,"D"],
+  "33":[1.3,23.462,30.6602,"D"],
+  "45":[2.4,56.75,24.12,"D"],
+  "27":[0.25,299.9016,22.721,"D+"],
+  "1":[0.2,83.6332,22.0145,"D+"],
+  "51":[0.28,202.47,47.215,"S"],
+  "101":[0.55,210.8023,54.3489,"S"],
+  "81":[0.6,148.8882,69.0653,"S"],
+  "82":[0.25,148.9697,69.6794,"S"],
+  "83":[0.35,204.254,-29.8654,"D"],
+  "104":[0.22,189.9976,-11.6231,"D"],
+  "106":[0.42,184.7396,47.304,"S"],
+  "97":[0.12,168.6988,55.019,"D"],
+  "76":[0.07,25.582,51.5755,"P"],
+  "57":[0.05,283.3959,33.0286,"P"]};
+const SURVEY = {D:['Digitized Sky Survey','DSS2'], S:['Sloan Digital Sky Survey','SDSS9'], P:['Pan-STARRS1 survey','PanSTARRS/DR1']};
+const CLOSEUP = {"NGC 1952":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
+  "NGC 6523":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/",
+  "NGC 6611":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/",
+  "NGC 6618":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/",
+  "NGC 6514":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-20/",
+  "NGC 6853":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-27/",
+  "NGC 1976":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/",
+  "NGC 1982":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-43/",
+  "NGC 6720":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-57/",
+  "NGC 650":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-76/",
+  "M31":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/",
+  "NGC 5194":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/",
+  "NGC 3034":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-82/",
+  "NGC 4594":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/",
+  "NGC 5139":"https://www.eso.org/public/images/eso0844a/",
+  "NGC 6205":"https://science.nasa.gov/image-detail/m13-xlarge_web/"};
 /* every star packed in 8 bytes: direction from the Sun, distance, magnitude, color; brightest first */
 const STARS = (() => { const t=atob(D.sky), b=new Uint8Array(t.length); for (let i=0;i<b.length;i++) b[i]=t.charCodeAt(i);
   const v=new DataView(b.buffer), out=[]; for (let i=0;i<b.length;i+=8) { const l=v.getUint16(i,true)/65536*2*Math.PI, a=(v.getUint16(i+2,true)/65535-.5)*Math.PI, d=Math.exp(v.getUint16(i+4,true)/65535*Math.log(20000))/1e3, c=Math.cos(a);
@@ -309,11 +414,11 @@ const L = {
   glob:    {on:true,  c:'#ffe070', t:'Globular clusters', s:D.glob.length+' ancient, ball-shaped clusters, 29 of them Messier objects'},
   stars:   {on:true,  c:'#ffffff', t:'Nearby stars', s:(STARS.length+sisters.length).toLocaleString('en-US')+', with every naked-eye star, and the Pleiades in 3D'},
   sat:     {on:true,  c:'#ff7fb6', t:'Satellite galaxies', s:D.sat.length+' small companions'},
-  near:    {on:true,  c:'#ffb3a0', t:'Andromeda and Triangulum', s:'Real positions; their disks are drawn by formula'},
-  neb:     {on:true,  c:'#ff8f8f', t:'Nebulae and odd Messier objects', s:MNEB.length+' real positions; the glows are drawn by formula'},
-  mgal:    {on:true,  c:'#c9d6ff', t:'Messier galaxies', s:MGAL.length+' more, up to 84 million light-years away. Disks drawn by formula'},
+  near:    {on:true,  c:'#ffb3a0', t:'Andromeda and Triangulum', s:'Real positions. From the side, disks are drawn by formula'},
+  neb:     {on:true,  c:'#ff8f8f', t:'Nebulae and odd Messier objects', s:MNEB.length+' real positions. From the side, their glow is drawn by formula'},
+  mgal:    {on:true,  c:'#c9d6ff', t:'Messier galaxies', s:MGAL.length+' more, up to 84 million light-years away. From the side, disks are drawn by formula'},
   sim:     {on:true,  c:'#ffe070', t:'Some objects simulated', s:'M13 and Omega Centauri up close: true size and shape, invented stars'},
-  photo:   {on:true,  c:'#9fd0ff', t:'Earth view of Messier objects', s:'Photo when selected: '+Object.keys(PHOTO).length+' objects so far'},
+  photo:   {on:true,  c:'#9fd0ff', t:'Real pictures', s:'All 110 Messier objects and 47 Tucanae and Omega Centauri as a small telescope shows them, in place and at true size. They fade when you leave Earth’s side'},
   streams: {on:false, c:'#c78bff', t:'Stellar streams', s:D.streams.length+' trails of torn-apart clusters and galaxies'}
 };
 const ARMS = ['Norma–Outer Arm','Sagittarius Arm','Perseus Arm','Scutum–Centaurus Arm','Local Arm'];
@@ -322,7 +427,7 @@ const ARMS = ['Norma–Outer Arm','Sagittarius Arm','Perseus Arm','Scutum–Cent
 const gl = $('gl').getContext('webgl', {antialias:false, alpha:false});
 const ov = $('ov').getContext('2d');
 const bufs = {};
-let U = {}, prog;
+let U = {}, prog; const tex = {}, holes = {};   // holes: where in each buffer the glow of an object with a picture sits
 if (gl) {
   const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
   prog = gl.createProgram();
@@ -345,6 +450,17 @@ void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.)discard;
   for (const u of ['eye','rt','up','fw','f','px','mn','mx','al','soft','ex','cd','nr','mono','flat_']) U[u] = gl.getUniformLocation(prog,u);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.clearColor(12/255, 9/255, 20/255, 1);
+  tex.prog = gl.createProgram();
+  gl.attachShader(tex.prog, sh(gl.VERTEX_SHADER, `
+attribute vec2 q; uniform vec3 c,a,b,rt,up,fw; uniform vec2 f; uniform float ex,cd; varying vec2 k;
+void main(){ vec3 d=c+a*q.x+b*q.y; float w=dot(d,fw); k=q;
+  gl_Position=vec4((dot(d,rt)+ex*w*(1./cd-1./max(w,cd*.4)))*f.x,dot(d,up)*f.y,0.,w); }`));
+  gl.attachShader(tex.prog, sh(gl.FRAGMENT_SHADER, `
+precision mediump float; varying vec2 k; uniform sampler2D t; uniform float al,mono;
+void main(){ vec3 v=texture2D(t,.5-.5*k).rgb; v=max(v-.008,0.)*smoothstep(1.,.96,length(k))*al;
+  gl_FragColor=vec4(mix(v,vec3(dot(v,vec3(.3,.5,.2))),mono),1.); }`));
+  gl.linkProgram(tex.prog); for (const u of ['c','a','b','rt','up','fw','f','ex','cd','al','mono']) tex[u] = gl.getUniformLocation(tex.prog,u);
+  tex.at = gl.getAttribLocation(tex.prog,'q'); tex.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,tex.quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 }
 /* rows: flat x,y,z,r,g,b,a,size */
 function upload(k, a) {
@@ -359,8 +475,8 @@ const ageColor = a => { const t = Math.min(1,Math.max(0,(a-6.6)/2.8)); return t<
 let maxAge = 10, mags = [];
 const drift = {};
 function loadClusters() {
-  const a = [];
-  for (const o of objs) if (o.k==='clusters' && o!==PLEI && (o.age<=maxAge || maxAge>=10)) a.push(...o.p, ...ageColor(o.age), .85, .02+Math.min(.05, Math.sqrt(o.num)/800));
+  const a = []; holes.clusters = [];
+  for (const o of objs) if (o.k==='clusters' && o!==PLEI && (o.age<=maxAge || maxAge>=10)) { if (MNUM[o.n]) holes.clusters.push([a.length/8,1,o]); a.push(...o.p, ...ageColor(o.age), .85, .02+Math.min(.05, Math.sqrt(o.num)/800)); }
   upload('clusters', a);
   upload('pleidot', PLEI.age<=maxAge||maxAge>=10 ? [...PLEI.p, ...ageColor(PLEI.age), .85, .07] : []);
 }
@@ -377,11 +493,11 @@ function loadClusters() {
     for (const o of sisters) { const c=star(o.ci-.1); b.push(...o.p,...c,Math.min(1,Math.max(.3,1.2-o.mag*.05)),.00042*Math.pow(10,-.13*(o.mag-2.85)));
       if (o.mag<5) { const w=.0004*(5.8-o.mag); haze.push(...o.p,.3,.55,1,.5,w*3); for (let i=0;i<14;i++) haze.push(o.p[0]+g()*w*1.6,o.p[1]+g()*w*1.6,o.p[2]+g()*w*1.6,.2,.45,1,.06,w*2.2); } }
     upload('sisters', b); upload('haze', haze); drift.sisters = new Float32Array(b); drift.haze = new Float32Array(haze); }
-  a = []; for (const o of objs) if (o.k==='glob' && !SIM[o.n]) a.push(...o.p,1,.86,.42,1,.11); upload('glob', a);
+  a = []; holes.glob = []; for (const o of objs) if (o.k==='glob' && !SIM[o.n]) { holes.glob.push([a.length/8,1,o]); a.push(...o.p,1,.86,.42,1,.11); } upload('glob', a);
   a = []; for (const o of objs) if (o.k==='sat') a.push(...o.p,1,.5,.72,1,/MC$/.test(o.id)?4:1.4); upload('sat', a);
   upload('sun', [0,0,0,1,.95,.6,1,.02]);
 }
-const nebNames = [...nebs].sort((a,b) => !!PHOTO[b.n]-!!PHOTO[a.n]), galNames = [...gals].sort((a,b) => !!PHOTO[b.n]-!!PHOTO[a.n] || (b.title.length>5)-(a.title.length>5));
+const nebNames = [...nebs].sort((a,b) => !!CLOSEUP[b.n]-!!CLOSEUP[a.n]), galNames = [...gals].sort((a,b) => !!CLOSEUP[b.n]-!!CLOSEUP[a.n] || (b.title.length>5)-(a.title.length>5));
 const globNames = objs.filter(o => o.k==='glob' && o.nick && !SIM[o.n]);   // the simulated ones are labeled first, on their own
 const sims = objs.filter(o => o.k==='glob' && SIM[o.n]);
 { // star positions follow the King (1962) density law; the individual stars are made up
@@ -418,22 +534,22 @@ const sims = objs.filter(o => o.k==='glob' && SIM[o.n]);
   const band = [];   // the same glow for the view from the Sun: fewer, paler puffs, since very faint colors get rounded away
   for (let i=0;i<a.length;i+=8*7) { const d=Math.hypot(a[i],a[i+1],a[i+2]); if (d<1.2 || (a[i]/d>.75 && (i/56)%(a[i]/d>.9?5:2))) continue; band.push(a[i],a[i+1],a[i+2],...mix([a[i+3],a[i+4],a[i+5]],[1,.93,.86],.72),Math.min(1,a[i+6]*9),a[i+7]); }
   upload('band', band);
-  const n = [];
-  for (const G of NEAR) for (let i=0;i<6000;i++) { const r=-G.rad*.24*(Math.log(1-rnd()*.98)+Math.log(1-rnd()*.98)); if (r>G.rad) continue; const t=rnd()*6.28318, k=r/G.rad;
-    n.push(...G.p.map((v,j)=>v+r*(Math.cos(t)*G.u[j]+Math.sin(t)*G.w[j])), 1-.4*k,.8-.12*k,.62+.38*k, .1, G.rad*.1); }
+  const n = []; holes.near = [];
+  for (const G of NEAR) { const n0=n.length/8; for (let i=0;i<6000;i++) { const r=-G.rad*.24*(Math.log(1-rnd()*.98)+Math.log(1-rnd()*.98)); if (r>G.rad) continue; const t=rnd()*6.28318, k=r/G.rad;
+    n.push(...G.p.map((v,j)=>v+r*(Math.cos(t)*G.u[j]+Math.sin(t)*G.w[j])), 1-.4*k,.8-.12*k,.62+.38*k, .1, G.rad*.1); } holes.near.push([n0,n.length/8-n0,objs.find(o=>o.p===G.p)]); }
   upload('near', n);
   const HUE = {'Supernova remnant':[.55,.85,.95],'Planetary nebula':[.45,.95,.85],'Star-forming nebula':[1,.42,.5]};
-  const nb = [], dots = [];
+  const nb = [], dots = []; holes.neb = []; holes.nebdot = []; holes.mgal = []; holes.galdot = [];
   for (const o of nebs) { const c=HUE[o.kind]||[.9,.92,1], stars=!HUE[o.kind], R=o.rad*.45, N=stars?(o.n==='M40'?2:o.n==='NGC 6994'?4:o.n==='IC 4715'?600:60):260;
-    dots.push(...o.p,...c,.9,.004);
+    holes.nebdot.push([dots.length/8,1,o]); holes.neb.push([nb.length/8,N,o]); dots.push(...o.p,...c,.9,.004);
     for (let i=0;i<N;i++) { const w=rnd()*.35; nb.push(o.p[0]+g()*R,o.p[1]+g()*R,o.p[2]+g()*R, ...mix(c,[1,.9,.95],w), stars?.8:.05, stars?.0006:o.rad*.7); } }
   upload('neb', nb); upload('nebdot', dots);
   const mg = [], gd = [];
   for (const o of gals) { const c=Math.cos(o.pa*DEG), q=Math.sin(o.pa*DEG), U=o.f.N.map((v,i)=>c*v+q*o.f.E[i]), S=o.f.N.map((v,i)=>q*v-c*o.f.E[i]), si=Math.sqrt(Math.max(0,1-o.tilt**2)), V=S.map((v,i)=>v*o.tilt-o.f.los[i]*si);
-    gd.push(...o.p, ...(o.round?[1,.86,.68]:[.8,.86,1]), .55, .5);
+    const m0=mg.length/8; holes.galdot.push([gd.length/8,1,o]); gd.push(...o.p, ...(o.round?[1,.86,.68]:[.8,.86,1]), .55, .5);
     for (let i=0;i<1100;i++) { let r=-o.rad*.24*(Math.log(1-rnd()*.98)+Math.log(1-rnd()*.98)); if (r>o.rad) continue; const t=rnd()*6.28318, k=r/o.rad;
       const d = o.round ? (() => { const z=2*rnd()-1, h=Math.sqrt(1-z*z); return [U,S,o.f.los].reduce((a,ax,j)=>a.map((v,l)=>v+ax[l]*[h*Math.cos(t),h*Math.sin(t)*o.tilt,z*o.tilt][j]*r*.8),[0,0,0]); })() : U.map((v,j)=>r*(Math.cos(t)*v+Math.sin(t)*V[j]));
-      mg.push(...o.p.map((v,j)=>v+d[j]), ...(o.round?[1,.86-.1*k,.66]:[1-.4*k,.82-.1*k,.62+.38*k]), .07, o.rad*.2); } }
+      mg.push(...o.p.map((v,j)=>v+d[j]), ...(o.round?[1,.86-.1*k,.66]:[1-.4*k,.82-.1*k,.62+.38*k]), .07, o.rad*.2); } holes.mgal.push([m0,mg.length/8-m0,o]); }
   upload('mgal', mg); upload('galdot', gd);
 }
 loadClusters();
@@ -528,10 +644,54 @@ function layer(k, al, mn, mx, soft, flat=0, count=1e9) {
   const b = bufs[k]; if (!b || !b.n || al<=0) return;
   const r = R;
   gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
-  [['p',3,0],['c',4,12],['s',1,28]].forEach(([n,c,o]) => { const i=gl.getAttribLocation(prog,n); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,c,gl.FLOAT,false,32,o); });
+  [['p',3,0],['c',4,12],['s',1,28]].forEach(([n,c,o]) => { const i=U['@'+n]??(U['@'+n]=gl.getAttribLocation(prog,n)); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,c,gl.FLOAT,false,32,o); });
   gl.uniform1f(U.al,al); gl.uniform1f(U.mn,mn*r); gl.uniform1f(U.mx,mx*r); gl.uniform1f(U.soft,soft); gl.uniform1f(U.flat_,flat*r);
-  gl.drawArrays(gl.POINTS,0,Math.min(count,b.n));
+  const end = Math.min(count,b.n); let at = 0;
+  for (const [i,n,o] of holes[k]||[]) if (o.seen>0 && i+n<=end) { if (i>at) gl.drawArrays(gl.POINTS,at,i-at); if (o.seen<1) { gl.uniform1f(U.al,al*(1-o.seen)); gl.drawArrays(gl.POINTS,i,n); gl.uniform1f(U.al,al); } at=i+n; }
+  if (end>at) gl.drawArrays(gl.POINTS,at,end-at);
 }
+/* ---------- real pictures, hung in space where each object is ---------- */
+const pix = Object.entries(PIX).map(([m,[wide,ra,de,from,turn=0,file,credit]]) => {
+  const n = {oc:'NGC 5139',tuc:'NGC 104'}[m] || 'M'+m, o = objs.find(o=>o.n===n||MNUM[o.n]===n); if (!o) return null;
+  const f = skyFrame(ra,de), D = Math.hypot(...(o.p0||o.p)), h = Math.tan(wide/2*DEG)*D, c = Math.cos(turn*DEG), q = Math.sin(turn*DEG);
+  return o.pix = {o, src:file||`sky/m${m}.jpg`, credit, from, wide, ra, de, los:f.los, h, c:f.los.map(v=>v*D), a:f.E.map((v,i)=>(c*v-q*f.N[i])*h), b:f.N.map((v,i)=>(c*v+q*f.E[i])*h), show:0, ramp:0, used:0};
+}).filter(Boolean);
+/* these sit inside a neighbor's picture */
+for (const [n,host] of [['M43','M42'],['M32','M31'],['M110','M31']]) { const o=objs.find(o=>MNUM[o.n]===n), h=objs.find(o=>o.n===host||MNUM[o.n]===host); if (o&&h) o.host=h; }
+let fetching = 0, frame = 0;
+/* How strongly each picture shows: fully from Earth's direction, gone about 35 degrees away from it, where it would look like a flat card. */
+function weigh() {
+  frame++; const want = [];
+  for (const P of pix) {
+    const o=P.o, go=o.v?o.p.map((v,i)=>v-o.p0[i]):null, d=P.d=P.c.map((v,i)=>v+(go?go[i]:0)-B.eye[i]), w=Math.hypot(...d)||1e-9, px=P.px=2*P.h*F/w;
+    let a = gl && !P.bad && L.photo.on && L[o.k].on && !(o.k==='clusters'&&maxAge<10&&o.age>maxAge) ? fade(dot(d,P.los)/w,.82,.975)*fade(px,14,40)*fade(w,P.h*.3,P.h*1.1) : 0;
+    if (L.sim.on && SIM[o.n]) a *= fade(w,1,4);                             // the ball of stars takes over up close
+    if (o===PLEI && L.stars.on) a *= fade(w/Math.hypot(...o.p),.3,.65);     // and so do the real Pleiades
+    const deep=dot(d,B.fw), r=px*.5; P.vis = a>0 && deep>0 && Math.abs(dot(d,B.rt)*F/deep)<W/2+r && Math.abs(dot(d,B.up)*F/deep)<H/2+r;
+    if (P.vis) { P.used=frame; if (!P.tex) { if (!P.busy) want.push(P); } else if (P.ramp<1) { P.ramp=still?1:Math.min(1,P.ramp+.06); dirty=true; } }
+    P.show = P.tex ? a*P.ramp : 0; o.seen = P.show; o.p.drop = P.show>.5&&px>90 ? Math.min(px*.42,H) : 0;
+  }
+  for (const o of objs) if (o.host) o.seen = o.host.seen;
+  want.sort((p,q)=>q.px-p.px); for (const P of want.slice(0,Math.max(0,3-fetching))) fetchPix(P);
+}
+function fetchPix(P) {
+  P.busy = true; fetching++; const im = new Image(), done = () => { fetching--; P.busy=false; dirty=true; };
+  im.onerror = () => { P.bad=true; done(); };
+  im.onload = () => { try {
+      const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      P.tex=t; P.ramp=0; const have=pix.filter(q=>q.tex&&!q.vis&&q!==P).sort((p,q)=>p.used-q.used); while (have.length>36) { const q=have.shift(); gl.deleteTexture(q.tex); q.tex=null; }
+    } catch { P.bad=true; } done(); };
+  im.src = P.src;
+}
+function drawPix(e) {
+  const list = pix.filter(P=>P.vis&&P.show>0); if (!list.length) return;
+  gl.useProgram(tex.prog); gl.bindBuffer(gl.ARRAY_BUFFER,tex.quad); gl.enableVertexAttribArray(tex.at); gl.vertexAttribPointer(tex.at,2,gl.FLOAT,false,0,0);
+  for (const k of ['rt','up','fw']) gl.uniform3fv(tex[k],B[k]); gl.uniform2f(tex.f,2*F/W,2*F/H); gl.uniform1f(tex.cd,conv); gl.uniform1f(tex.ex,e*depth*conv/(cam.z||1)); gl.uniform1f(tex.mono,mode==='ana'?1:0);
+  for (const P of list) { gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.uniform3fv(tex.c,P.d); gl.uniform3fv(tex.a,P.a); gl.uniform3fv(tex.b,P.b); gl.uniform1f(tex.al,P.show); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  gl.useProgram(prog);
+}
+const filled = o => { const P=(o.host||o).pix; return !!P && P.show>.5 && P.px>(o.host?400:110); };   // the picture itself marks the spot
 /* run a 2D drawing step once per eye */
 function each(fn) {
   eyes().forEach((e,n) => { ov.save(); if (split()) { ov.beginPath(); ov.rect(X0+n*W,0,W,H); ov.clip(); ov.translate(X0+n*W,0); }
@@ -605,6 +765,7 @@ function draw() {
   const z = Math.hypot(...B.eye), dim = sims.some(inside) ? .25 : 1;            // distance from the Sun
   const near1 = fade(z,.0004,.004);   // 0 at the Sun, where stars are drawn as the eye sees them; 1 from about 13 light-years
   const gap = Math.log(cam.d/conv); conv *= Math.exp(gap*(Math.abs(gap)<.02?1:.2)); if (Math.abs(gap)>=.02) dirty = true;
+  weigh();
   if (gl) {
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
     for (const k of ['eye','rt','up','fw']) gl.uniform3fv(U[k], B[k]);
@@ -621,31 +782,32 @@ function draw() {
     if (L.stars.on && near1<1) { const n=limit(); layer('seen', 1-near1, 1.2, 20, .45, 1+.2*Math.log2(Math.max(1,cam.z||1)), n); }
     if (L.clusters.on) layer('clusters', quiet*hush*(1-.45*fade(z,9,30))*(1-.8*fade(z,60,300))*(z<.3?.5:1)*near1, 1.4, 22, .35);
     { const w=away(PLEI);   // one dot from afar, real stars up close
-      if (L.clusters.on) layer('pleidot', (L.stars.on?fade(w,.03,.12)*near1:1)*(1-.45*fade(z,9,30))*(1-.8*fade(z,60,300)), 1.4, 22, .35);
-      if (L.neb.on) layer('haze', 1-fade(w,.05,.2), 1, 130, 1);
+      if (L.clusters.on) layer('pleidot', (1-(PLEI.seen||0))*(L.stars.on?fade(w,.03,.12)*near1:1)*(1-.45*fade(z,9,30))*(1-.8*fade(z,60,300)), 1.4, 22, .35);
+      if (L.neb.on) layer('haze', (1-(PLEI.seen||0))*(1-fade(w,.05,.2)), 1, 130, 1);
       if (L.stars.on) layer('sisters', near1*(1-fade(z,.3,3)), 1.5, 30, .25, 0, upToMag(sisMags)); }
     if (L.glob.on) { layer('glob', near1, 2.6, 20, .3);
-      sims.forEach((o,i) => { const w=away(o); layer('simdot'+i, near1*(L.sim.on?fade(w,.4,2):1), 2.6, 20, .3); if (L.sim.on) layer('sim'+i, 1-fade(w,1,4), .8, 10, .2); }); }
+      sims.forEach((o,i) => { const w=away(o); layer('simdot'+i, (1-(o.seen||0))*near1*(L.sim.on?fade(w,.4,2):1), 2.6, 20, .3); if (L.sim.on) layer('sim'+i, 1-fade(w,1,4), .8, 10, .2); }); }
     if (L.neb.on) { layer('nebdot', 1-fade(z,20,60), 3, 7, .5); layer('neb', 1-fade(z,4,12), 1, 90, 1); }
     if (L.mgal.on) { const g=Math.max(fade(z,40,150),.7*(1-near1)); layer('mgal', g, 1, 60, 1); layer('galdot', g, 2.4, 5, .5); }
     if (L.near.on) layer('near', 1, 1.2, 60, 1);
     if (L.sat.on) layer('sat', near1*(fade(z,20,60)*.6+.4), 4, 26, .3);
+    drawPix(e);
     layer('sun', 1, 6, 12, .3);
     });
     gl.colorMask(true,true,true,true);
   }
-  if (picked) { $('from').hidden = !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref' ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
+  if (picked) { $('from').hidden = !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref' ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !(L.photo.on && (picked.pix||picked.host) && picked!==PLEI && !(SIM[picked.n]&&L.sim.on) && dot(norm(picked.p),norm(picked.p.map((v,i)=>v-B.eye[i])))<.95) && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
   ov.clearRect(0,0,innerWidth,H);   // the whole screen, not just one eye's picture
   if (L.arms.on) for (const a of D.arms) line(a,2,L.arms.c,1.4,dim*.6*fade(z,1.5,6)*(1-fade(z,90,220)));
   refs(); skyLines(z);
   if (L.streams.on) for (const s of D.streams) line(s[1],3,L.streams.c,1.5,.75);
   // labels, most important first, skipping any that would overlap
   const low = $('time').hidden?70:H-$('time').offsetTop+6, boxes = split() ? [[0,0,W,X0<250?88:34],[0,H-low,W,H]] : [[0,0,220,$('back').hidden?80:134],[W-170,0,W,110],[0,H-low,W,H]];
-  const label = (t,p,c,size=14,force) => { if (!force && picked && t===picked.title && !(picked.k==='gc'&&z>=200)) return; const q=proj(p); if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) return;
+  const label = (t,p,c,size=14,force) => { if (!force && picked && t===picked.title && !(picked.k==='gc'&&z>=200)) return; const q=proj(p); if (q&&p.drop) q[1]+=p.drop; if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) return;
     ov.font=`500 ${size}px Jost,Futura,system-ui,sans-serif`; const w=ov.measureText(t).width; const at=[[q[0]+9,q[1]],[q[0]-9-w,q[1]],[q[0]-w/2,q[1]-size-4],[q[0]-w/2,q[1]+size+4]].map(([x,y])=>({x,y,b:[x-3,y-size*.7,x+w+3,y+size*.7]}));
     const free=k=>k.b[0]>=0&&k.b[2]<=W&&!boxes.some(o=>k.b[0]<o[2]&&k.b[2]>o[0]&&k.b[1]<o[3]&&k.b[3]>o[1]), spot=at.find(free)||(force&&(at[0].b[2]>W?at[1]:at[0])); if (!spot) return;
     const {x,y,b}=spot; boxes.push(b); each((e,tint) => { const X=x+shift(e,q[2]); if (!tint) { ov.lineWidth=3.5; ov.strokeStyle='#0c0914'; ov.lineJoin='round'; ov.strokeText(t,X,y+size*.35); } ov.fillStyle=tint||c; ov.fillText(t,X,y+size*.35); }); };
-  if (picked && !(picked.k==='gc'&&z>=200) && !inside(picked) && !(picked===PLEI && L.stars.on && away(PLEI)<.03)) { const q=proj(picked.p); if (q) { if (picked.k!=='con') each((e,tint) => { ov.beginPath(); ov.arc(q[0]+shift(e,q[2]),q[1],13,0,7); ov.strokeStyle=tint||'#ff7fb6'; ov.lineWidth=2; ov.stroke(); }); label(picked.title,[...picked.p],'#fff',15,true); } }
+  if (picked && !(picked.k==='gc'&&z>=200) && !inside(picked) && !filled(picked) && !(picked===PLEI && L.stars.on && away(PLEI)<.03)) { const q=proj(picked.p); if (q) { if (picked.k!=='con') each((e,tint) => { ov.beginPath(); ov.arc(q[0]+shift(e,q[2]),q[1],13,0,7); ov.strokeStyle=tint||'#ff7fb6'; ov.lineWidth=2; ov.stroke(); }); label(picked.title,[...picked.p],'#fff',15,true); } }
   if (sky) {   // names on the sky: brighter first, more of them as you magnify
     const lim = 2+1.5*Math.log2(cam.z||1);
     if (L.stars.on) for (const o of skyNames) if (named(o,lim)) label(o.n,o.p,names.kind==='nav'?'#ffe08a':'#e8e2f5',13);
@@ -669,7 +831,7 @@ function draw() {
   }
   if (cue && cue!==picked) { const q=proj(cue.p); if (q) { each((e,tint) => { ov.setLineDash([4,4]); ov.beginPath(); ov.arc(q[0]+shift(e,q[2]),q[1],17,0,7); ov.strokeStyle=tint||'#ffd66b'; ov.lineWidth=2; ov.stroke(); ov.setLineDash([]); }); boxes.length=split()?2:3; label((sky?'':'→ ')+cue.title,cue.p,'#ffd66b',15,true); } }
   if (split()) each(() => { ov.beginPath(); ov.arc(W/2, X0<250?92:22, 4, 0, 7); ov.fillStyle='#fff'; ov.fill(); });  // aiming dots
-  if (sky) { const px=F*DEG, n=[30,20,10,5,2,1,.5,.2,.1].find(v=>v*px<=110)||.1; $('where').textContent=`${n}°, looking from the Sun`; ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n*px,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n*px,67); ov.lineTo(16+n*px,77); ov.stroke(); return; }
+  if (sky) { const px=F*DEG, n=[30,20,10,5,2,1,.5,.2,1/12,1/30,1/60,1/120,1/360,1/720].find(v=>v*px<=110)||1/720; $('where').textContent=`${n>=.2?n+'°':n>=1/60?Math.round(n*60)+'′':Math.round(n*3600)+'″'}, looking from the Sun`; ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n*px,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n*px,67); ov.lineTo(16+n*px,77); ov.stroke(); return; }
   // scale bar at the depth of the point being orbited
   const per = LY*cam.d/F, raw = per*90, e = Math.pow(10,Math.floor(Math.log10(raw))), n = [5,2,1].find(v=>v*e<=raw)*e;
   $('where').textContent = `${n.toLocaleString('en-US')} light-year${n===1?'':'s'}${cam.d<=NEAREST*1.01?' (closest zoom)':''}${sims.some(inside)?' · simulated':''}`;
@@ -731,10 +893,10 @@ function track() {
   B = basis(); const q=onScreen(lock); if (!q) return false; const w=Math.min(q[2],reach(q[0],q[1]));
   cam.t = B.eye.map((v,i)=>v+B.fw[i]*w); cam.d = w; focus = {x:q[0],y:q[1]}; lastAim = lock; return q[2];
 }
-const NEAREST = .0006, FARTHEST = 60000;
+const MAXZ = 1200, NEAREST = .0006, FARTHEST = 60000;
 // zooming far out drifts the view back to the Milky Way; panning cannot leave its neighborhood
 function zoom(f, x=W/2, y=H/2) {
-  if (sky) { const a=F, z=clamp((cam.z||1)/f,.55,60); cam.z=z; lens(); const k=1/a-1/F; sky.to=null; sky.ra-=(x-W/2)*k/DEG/Math.max(.05,Math.cos(sky.dec*DEG)); sky.dec-=(y-H/2)*k/DEG; stand(); return; }
+  if (sky) { const a=F, z=clamp((cam.z||1)/f,.55,MAXZ); cam.z=z; lens(); const k=1/a-1/F; sky.to=null; sky.ra-=(x-W/2)*k/DEG/Math.max(.05,Math.cos(sky.dec*DEG)); sky.dec-=(y-H/2)*k/DEG; stand(); return; }
   if (picked) { cam.d = clamp(cam.d*f,picked.k==='mgal'?1:NEAREST,FARTHEST); dirty = true; return; }   // held object stays centered
   if (f<1) { if (!focus || !lock) aim(x,y); const far=track(); show(lock,1600); if (far && away(lock)<=stopAt(lock)*1.02) { dirty=true; return; } if (!far) focus=null; }
   const old = cam.d, b = basis(); cam.d = clamp(old*f, Math.min(old,f<1&&lock&&focus&&away(lock)<=old*1.3?stopAt(lock):NEAREST), FARTHEST);
@@ -779,7 +941,8 @@ function tap(x,y,when) {
   if (twice) { const o2=o||picked; if (o2) { pick(o2); arrive(o2); } return; }   // double tap goes there
   o ? pick(o) : closeCard();
 }
-upload('deep', deepSky.filter(o=>o.nick&&(o.k==='clusters'||o.k==='glob'||o.k==='sat')).flatMap(o=>[...o.p,...(o.k==='glob'?[1,.86,.42]:o.k==='sat'?[1,.5,.72]:[.41,.78,1]),.8,6]));
+const deepDots = deepSky.filter(o=>o.nick&&(o.k==='clusters'||o.k==='glob'||o.k==='sat')); holes.deep = deepDots.map((o,i)=>[i,1,o]);
+upload('deep', deepDots.flatMap(o=>[...o.p,...(o.k==='glob'?[1,.86,.42]:o.k==='sat'?[1,.5,.72]:[.41,.78,1]),.8,6]));
 let tapped = {t:-1e9};
 const skyThings = [...skyNames,...deepSky,NPOLE,SPOLE,EQUINOX], limitName = () => names.kind==='all'||names.kind==='nav' ? 9 : Math.max(names.mag||0, 3.6+2.2*Math.log2(cam.z||1));
 const KIND = {mgal:'Galaxy',near:'Large spiral galaxy',clusters:'Open star cluster',glob:'Globular cluster',sat:'Satellite galaxy',stars:'Star',sun:'Our star',gc:'Center of the Milky Way'};
@@ -790,10 +953,13 @@ function hold(o) {
   if (!o && picked) lastAim = picked;       // o becomes the center of rotation; null lets go
   picked = o; focus = null; dirty = true; $('card').hidden = true; $('drag').hidden = !!sky; setDrag(false);
 }
-function showPhoto(o) {      // the picture is fetched only when it is wanted
-  const P = o && PHOTO[o.n], on = P && L.photo.on; $('shot').hidden = !on; $('see').hidden = !P || on; $('shot').classList.remove('big'); if (!on) return;
-  const im = $('shot').querySelector('img'), a = $('shot').querySelector('a'); im.alt = o.title+' photographed from Earth’s direction'; if (im.getAttribute('src')!==P.src) im.src = P.src;
-  $('shotAbout').textContent = P.about; a.textContent = P.credit; a.href = P.href;
+/* where the picture came from, in one small line */
+function creditLine(o) {
+  const P = o && (o.pix||(o.host&&o.host.pix)), e = $('pic'); e.hidden = !P; if (!P) return; e.replaceChildren();
+  const add = (t,href) => { if (!href) return e.append(t); const a=document.createElement('a'); a.textContent=t; a.href=href; a.target='_blank'; a.rel='noopener'; e.append(a); };
+  const [name,hips] = SURVEY[P.from[0]]||[]; add('Picture: ');
+  if (P.credit) add(P.credit); else { add(name, `https://aladin.cds.unistra.fr/AladinLite/?survey=CDS/P/${hips}/color${hips[0]==='P'?'-i-r-g':''}&target=${P.ra}%20${P.de}&fov=${P.wide}`); if (P.from[1]) add(', bright center from a newer survey'); }
+  if (CLOSEUP[o.n]) { add('. '); add(o.n==='NGC 5139'?'Close-up by ESO':'Close-up by Hubble', CLOSEUP[o.n]); }
 }
 function pick(o) {
   hold(o); if (!o) return; if (o.k==='con') setCon(o.id,true); if (o.k==='ref') S[o===EQUINOX?'equator':'axis'].on=$('line-'+(o===EQUINOX?'equator':'axis')).checked=true; $('card').hidden = false; $('drag').hidden = true; cue = null; lock = o;
@@ -811,13 +977,11 @@ function pick(o) {
   if (o.k==='stars') rows.push(['place',' ']);
   if (o.est) rows.push(['Depth estimated:',' too bright for Gaia to measure well']);
   if (SIM[o.n]) rows.push(['Simulated up close:',' real size and shape, made-up stars']);
-  showPhoto(o);
+  creditLine(o);
   $('facts').replaceChildren(...rows.map(([b,t]) => { const p=document.createElement('p'), s=document.createElement('b'); s.textContent=b; p.append(s,t); if (b==='place') p.id='place'; return p; })); placeRow();
 }
 const closeCard = () => { if (!$('card').hidden) { hold(null); setDrag(true); } };   // closing the card lets go completely
 $('card').querySelector('.x').onclick = closeCard;
-$('see').onclick = () => { L.photo.on = $('on-photo').checked = true; showPhoto(picked); };
-$('shot').querySelector('img').onclick = () => $('shot').classList.toggle('big');
 $('drag').onclick = () => { const m = !moving; spin = false; goal = null; if (m) hold(null); setDrag(m); };
 setDrag(false);
 /* mean position for the date shown: SHA and declination for navigational stars, right ascension for the rest */
@@ -825,25 +989,26 @@ function place(o) { const N=AX[0], X=norm(cross(AX[0],AX[1])), Y=cross(N,X), u=n
   const dm=(v,w)=>{ const m=Math.round(Math.abs(v)*60); return String(Math.floor(m/60)).padStart(w,'0')+'° '+String(m%60).padStart(2,'0')+'′'; }, h=Math.round(ra*4)%1440, dec=(de<0?'S ':'N ')+dm(de,2);
   return NAVSET.has(o.n) ? 'SHA '+dm((360-ra)%360,3)+', Dec '+dec : 'RA '+Math.floor(h/60)+'h '+String(h%60).padStart(2,'0')+'m, Dec '+dec; }
 const placeRow = () => { const e=$('place'); if (e && picked && picked.k==='stars') { e.firstChild.textContent=place(picked); e.lastChild.textContent=' mean position in '+inYear(year); } };
-const flyDist = o => { const S=L.sim.on&&SIM[o.n]; return S?S.fly:o===PLEI?.0125:o.sister?.004:{neb:clamp((o.rad||0)*5,.004,.6),mgal:(o.rad||0)*4,near:70,clusters:.6,glob:8,sat:40,stars:.03,sun:.08,gc:14}[o.k]; };
+const flyDist = o => { const S=L.sim.on&&SIM[o.n]; return S?S.fly:o.pix&&L.photo.on&&o!==PLEI?Math.max(NEAREST*2,o.pix.h*3*Math.max(1,1.1*F0/W*.8)):o===PLEI?.0125:o.sister?.004:{neb:clamp((o.rad||0)*5,.004,.6),mgal:(o.rad||0)*4,near:70,clusters:.6,glob:8,sat:40,stars:.03,sun:.08,gc:14}[o.k]; };
 /* never flies outward: if you are already closer than its usual stop, you keep your distance */
 const fit = o => { const a=Math.max(...o.stars.map(q=>Math.acos(clamp(dot(norm(q.p),o.dir),-1,1)))); return clamp(Math.min(W,H-220)*.42/(F0*Math.tan(Math.min(a,1.1))),.6,4); };
 /* from the Sun's view, finding something turns you to face it; out in space it takes you there */
-function arrive(o) { if (!sky && (o.k==='con'||o.k==='ref')) goSky(...radec(o.p), o.k==='con'?fit(o):1); else if (sky && o.k==='con') { const z=fit(o); goSky(...radec(o.p),z); } else if (sky) { if (o.k!=='sun') sky.to=radec(o.p); dirty=true; } else $('fly').onclick(); }
-$('from').onclick = () => { if (picked) { const o=picked; goSky(...radec(o.p)); } };
+const zoomFor = o => { const P=L.photo.on&&(o.pix||(o.host&&o.host.pix)); return P ? clamp(.62*Math.min(W,H-200)/(F0*P.wide*DEG),1,MAXZ) : 1; };
+function arrive(o) { if (!sky && (o.k==='con'||o.k==='ref')) goSky(...radec(o.p), o.k==='con'?fit(o):1); else if (sky && o.k==='con') { const z=fit(o); goSky(...radec(o.p),z); } else if (sky && zoomFor(o)>(cam.z||1)) goSky(...radec(o.p),zoomFor(o)); else if (sky) { if (o.k!=='sun') sky.to=radec(o.p); dirty=true; } else $('fly').onclick(); }
+$('from').onclick = () => { if (picked) { const o=picked; goSky(...radec(o.p),zoomFor(o)); } };
 $('back').onclick = goBack;
 /* leave the Sun and look at a constellation from a quarter turn away, to see how deep it is */
 function aside(o) { const q=o.stars.filter(q=>!q.far).map(q=>q.p), c=[0,1,2].map(i=>q.reduce((s,p)=>s+p[i],0)/q.length), rms=Math.sqrt(q.reduce((s,p)=>s+(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2,0)/q.length);
   spin=false; setCons([o.id]); flyTo({t:c, yaw:Math.atan2(-c[1],-c[0])+1.25, pitch:.35, d:Math.max(.02,Math.min(1.2,Math.max(rms*2.6,Math.hypot(...c)*1.1)*Math.max(1,1.2*F0/W)))}); hold(null); lock=null; }
 $('fly').onclick = () => { if (!picked) return; if (picked.k==='con') return aside(picked); B = basis(); const o=picked, d=Math.min(flyDist(o),away(o)), r=Math.hypot(...o.p); spin=false;
-  flyTo(o===PLEI&&away(o)>d*1.05 ? {t:[...o.p],yaw:Math.atan2(-o.p[1],-o.p[0]),pitch:Math.asin(-o.p[2]/r),d} : {t:[...o.p],yaw:cam.yaw,pitch:clamp(cam.pitch,-.9,.9),d:Math.max(NEAREST,d)}); };
+  flyTo((o===PLEI&&away(o)>d*1.05)||(L.photo.on&&(o.pix||o.host)&&o!==PLEI) ? {t:[...o.p],yaw:Math.atan2(-o.p[1],-o.p[0]),pitch:Math.asin(-o.p[2]/r),d} : {t:[...o.p],yaw:cam.yaw,pitch:clamp(cam.pitch,-.9,.9),d:Math.max(NEAREST,d)}); };
 
 /* ---------- controls ---------- */
 for (const [n,v] of Object.entries(VIEWS)) { const b=document.createElement('button'); b.textContent=n; if (n==='Whole galaxy') b.className='home'; b.onclick=()=>{ spin=false; lock=null; hold(v.t.every(c=>c===0) ? objs.find(o=>o.k==='sun') : null); flyTo(v); }; $('views').append(b);
   if (n==='Our region') { const c=document.createElement('button'); c.textContent='Sky from the Sun'; c.onclick=()=>{ spin=false; lock=null; const p=picked&&picked.k!=='sun'&&picked; hold(null); if (!skySeen) { skySeen=true; if (!conOn.size) setCons(CONS.map(o=>o.id)); } goSky(...(p?radec(p.p):[83,2])); }; $('views').append(c); } }
 for (const [k,l] of Object.entries(L)) {
   const r=document.createElement('label'); r.className='row'; r.style.setProperty('--c',l.c);
-  const i=document.createElement('input'); i.type='checkbox'; i.id='on-'+k; i.checked=l.on; i.onchange=()=>{ l.on=i.checked; dirty=true; if (k==='photo') showPhoto(picked); };
+  const i=document.createElement('input'); i.type='checkbox'; i.id='on-'+k; i.checked=l.on; i.onchange=()=>{ l.on=i.checked; dirty=true; };
   const t=document.createElement('span'), s=document.createElement('small'); s.textContent=l.s; t.append(l.t,s); r.append(i,t); $(k==='stars'?'starRow':'layers').append(r);
 }
 const MODES = [['','Off','Normal color view'],['ana','Red/cyan glasses','Red lens on the left eye. Colors turn gray.'],['par','Side by side','Left picture for the left eye. For a 3D viewer or relaxed eyes.'],['x','Cross-eyed','Side by side with the pictures swapped, no viewer needed']];
@@ -913,11 +1078,11 @@ $('find').onkeydown = e => { if (e.key==='Enter') { const b=$('hits').querySelec
 function toggleFind(on) { if (on) { toggleSky(false); if (!$('sheet3').hidden) $('open3').onclick(); if (!$('sheet').hidden) $('open').onclick(); } $('sheet2').hidden=!on; $('open2').setAttribute('aria-expanded',!!on); if (on && !navigator.maxTouchPoints) $('find').focus(); }
 $('open2').onclick = () => toggleFind($('sheet2').hidden);
 $('sheet2').querySelector('.x').onclick = () => toggleFind(false);
-$('credits').innerHTML = 'Clusters: Hunt &amp; Reffert 2024, from ESA Gaia Data Release 3 (via the Unified Cluster Catalogue). Nearby stars: HYG database by David Nash (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Pleiades stars: Li, Pang and Tang 2021, from Gaia EDR3 (<a href="https://zenodo.org/records/6336049">data</a>, CC BY 4.0), plus HYG for the brightest. Globular clusters and satellites: galpy. Other Messier objects: positions and sizes from OpenNGC (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), with approximate distances from Wikipedia’s list; many galaxy distances are uncertain by 10% or more. Streams: galstreams. Simulated clusters: sizes from the Harris (1996, 2010 edition) catalog with a King density law. Photos: credited beside each one. Arm curves: NE2001 electron density model, scaled to put the Sun 26,700 light-years from the center. Constellation lines: Stellarium’s modern set (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Earth’s axis: long-term precession by Vondrák, Capitaine and Wallace 2011. The glow is drawn by formula so the shape is easy to see. Clusters thin out with distance because dust and faintness hide them, not because the galaxy ends there.';
+$('credits').innerHTML = 'Clusters: Hunt &amp; Reffert 2024, from ESA Gaia Data Release 3 (via the Unified Cluster Catalogue). Nearby stars: HYG database by David Nash (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Pleiades stars: Li, Pang and Tang 2021, from Gaia EDR3 (<a href="https://zenodo.org/records/6336049">data</a>, CC BY 4.0), plus HYG for the brightest. Globular clusters and satellites: galpy. Other Messier objects: positions and sizes from OpenNGC (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), with approximate distances from Wikipedia’s list; many galaxy distances are uncertain by 10% or more. Streams: galstreams. Simulated clusters: sizes from the Harris (1996, 2010 edition) catalog with a King density law. Pictures: Digitized Sky Survey (© AURA, Caltech, UK SERC/PPARC, AAO; CC BY-NC-SA 4.0), colored by CDS, Strasbourg; Sloan Digital Sky Survey; Pan-STARRS1; 2MASS. Cut out with the hips2fits service of CDS, then given dark, soft edges; burned-out centers were filled in and some colors adjusted. Arm curves: NE2001 electron density model, scaled to put the Sun 26,700 light-years from the center. Constellation lines: Stellarium’s modern set (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Earth’s axis: long-term precession by Vondrák, Capitaine and Wallace 2011. The glow is drawn by formula so the shape is easy to see. Clusters thin out with distance because dust and faintness hide them, not because the galaxy ends there.';
 if (!gl) $('where').textContent = 'This browser has WebGL turned off, so only lines and labels can be shown.';
 
 setYear(NOW,true); paintCons(); paintStars();
-window.__map = {names, starMag:()=>starMag, place, tooFaint, named,setYear, year:()=>year, conOn, setCons, CONS, S, NPOLE, AX:()=>AX, JOINTS, inYear, showTime, dir:o=>radec(o.p),goSky, sky:()=>sky, lock:()=>lock, cue:()=>cue, nearest, trail, look, radec,hold, info:()=>({W,X0,PPI}), aim, eye:()=>basis().eye, proj, setMode, zoom, pan, GC, cam, draw, resize, L, objs, pick, VIEWS};
+window.__map = {pix, names, starMag:()=>starMag, place, tooFaint, named,setYear, year:()=>year, conOn, setCons, CONS, S, NPOLE, AX:()=>AX, JOINTS, inYear, showTime, dir:o=>radec(o.p),goSky, sky:()=>sky, lock:()=>lock, cue:()=>cue, nearest, trail, look, radec,hold, info:()=>({W,X0,PPI}), aim, eye:()=>basis().eye, proj, setMode, zoom, pan, GC, cam, draw, resize, L, objs, pick, VIEWS};
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({mode, cam:{...cam}, on:Object.fromEntries(Object.entries(L).map(([k,l])=>[k,l.on]))}));
 const start = d => { if (d?.cam) { Object.assign(cam,d.cam); spin=false; for (const k in d.on) if (L[k]) { L[k].on=d.on[k]; $('on-'+k).checked=d.on[k]; } if (d.mode) setMode(d.mode); } dirty=true; };
