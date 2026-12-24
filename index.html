@@ -717,7 +717,7 @@ const conOn = new Set(), S = {
   names:   {on:true,  c:'#9db4ff', t:'Constellation names', s:'For the lines that are on'},
   ecliptic:{on:false, c:'#ffd66b', t:'Ecliptic', s:'The Sun’s yearly path, and the plane of Earth’s orbit'},
   equator: {on:false, c:'#6fe0d0', t:'Celestial equator', s:'Above Earth’s equator, with the March equinox'},
-  axis:    {on:false, c:'#ff9ac2', t:'Earth’s axis', s:'With the circle its poles trace in about 26,000 years'},
+  axis:    {on:false, c:'#ff9ac2', t:'Earth’s axis', s:'With the date slider on, also the circle its poles trace in about 26,000 years'},
   date:    {on:false, c:'#ffffff', t:'Date slider', s:'10,950 BC to AD 14,950. Stars drift too'}
 };
 function skyLines(z) {
@@ -727,13 +727,13 @@ function skyLines(z) {
   if (S.ecliptic.on) segs(hoop(AX[1],R),S.ecliptic.c,1.6,.75*h);
   if (S.equator.on) segs(hoop(AX[0],R),S.equator.c,1.6,.75*h);
   if (S.axis.on) { const P=AX[0].map(v=>v*R*(sky?1:1.25)); if (!sky) segs([...P.map(v=>-v),...P],S.axis.c,2,.9*h);
-    for (const g of [1,-1]) { const c=[]; for (let i=5;i<D.axis.length;i++) c.push(...D.axis[i-1].slice(0,3).map(v=>v*R*g),...D.axis[i].slice(0,3).map(v=>v*R*g)); segs(c,S.axis.c,1.2,.6*h,[5,5]); }
+    if (S.date.on) for (const g of [1,-1]) { const c=[]; for (let i=5;i<D.axis.length;i++) c.push(...D.axis[i-1].slice(0,3).map(v=>v*R*g),...D.axis[i].slice(0,3).map(v=>v*R*g)); segs(c,S.axis.c,1.2,.6*h,[5,5]); }
     each((e,tint) => { for (const o of [NPOLE,SPOLE]) { const q=proj(o.p); if (!q) continue; const x=q[0]+shift(e,q[2]); ov.beginPath(); ov.moveTo(x-7,q[1]); ov.lineTo(x+7,q[1]); ov.moveTo(x,q[1]-7); ov.lineTo(x,q[1]+7); ov.strokeStyle=tint||S.axis.c; ov.lineWidth=2; ov.globalAlpha=h; ov.stroke(); ov.globalAlpha=1; } }); }
 }
 function skyNamesOf(z, label) {
   if (z>3) return; const h=z<1.2;
   if (S.axis.on&&h) { label(sky?'N pole':'Earth’s axis, north',NPOLE.p,S.axis.c,14); label(sky?'S pole':'south',SPOLE.p,S.axis.c,14);
-    for (const [y,g] of [-9999,-7499,-4999,-2499,5000,7500,10000,12500].flatMap(y=>[[y,1],[y,-1]])) label(inYear(y),axisAt(y)[0].map(v=>v*g*(sky?5:HOOP)),'#c98aa6',12); }
+    if (S.date.on) for (const [y,g] of [-9999,-7499,-4999,-2499,5000,7500,10000,12500].flatMap(y=>[[y,1],[y,-1]])) label(inYear(y),axisAt(y)[0].map(v=>v*g*(sky?5:HOOP)),'#c98aa6',12); }
   if (S.equator.on&&h) label('March equinox',EQUINOX.p,S.equator.c,13);
   if (S.names.on) for (const o of CONS) if (conOn.has(o.id)) label(o.n,o.p,o.zod?'#e3c27a':'#9db4ff',14);
   if (S.ecliptic.on&&h) for (const a of [20,110,200,290]) { const u=norm(cross(AX[0],AX[1])), w=cross(AX[1],u), t=a*DEG; label('Ecliptic',u.map((v,i)=>(v*Math.cos(t)+w[i]*Math.sin(t))*(sky?5:HOOP)),S.ecliptic.c,12); }
