@@ -378,7 +378,7 @@ function draw() {
 let last = 0;
 function tick(t) {
   const dt = Math.min(50,t-last); last = t;
-  if (goal) { let u=Math.min(1,(t-goal.s)/1600); const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, a=goal.from, b=goal.to;
+  if (goal) { let u=clamp((t-goal.s)/1600,0,1); /* the frame clock can lag behind the click */ const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, a=goal.from, b=goal.to;
     // move toward the target in step with the zoom, so it stays on screen
     cam.d=a.d*Math.pow(b.d/a.d,e); const s=Math.abs(b.d-a.d)<.01*a.d?e:(cam.d-a.d)/(b.d-a.d);
     cam.t=mix(a.t,b.t,clamp(s,0,1)); cam.yaw=a.yaw+(b.yaw-a.yaw)*e; cam.pitch=a.pitch+(b.pitch-a.pitch)*e; dirty=true; if (u>=1) goal=null; }
