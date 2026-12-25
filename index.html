@@ -112,6 +112,11 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 .lab{display:flex;justify-content:space-between;font-size:15px;margin-top:10px}
 .note{font-size:14px;color:var(--dim);border-top:1px solid var(--line);margin:12px 0 0;padding-top:10px}
 .note a{color:var(--ink)}
+#reset{margin-top:8px}
+#mem .row,#setupHead{color:var(--ink)}
+#setupHead{margin:14px 0 8px}
+#setupHead small{display:block;color:var(--dim)}
+#mem .two{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <div id="stage" tabindex="0" role="application" aria-label="3D map of the Milky Way. Arrow keys turn it, plus and minus zoom."><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
 <header><h1>3D Milky Way map</h1><p id="where">Loading</p></header>
@@ -130,6 +135,9 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 <div class="lab"><label for="age">Clusters up to this age</label><b id="ageOut">all ages</b></div>
 <input id="age" type="range" min="6.5" max="10" step="0.1" value="10">
 <div class="bar"></div>
+<div class="note" id="mem"><label class="row"><input type="checkbox" id="remember" checked><span>Remember my settings<small>On this device. When off, every visit starts with the original settings</small></span></label><button id="reset">Reset settings</button>
+<p id="setupHead">Saved setup<small id="setupSay" role="status"></small></p>
+<div class="two"><button id="useSetup">Use saved setup</button><button id="saveSetup">Save this setup</button></div></div>
 <p class="note" id="credits"></p>
 </section>
 <button id="back" hidden aria-label="Back to the previous view">↩ Back</button>
@@ -1082,7 +1090,50 @@ $('credits').innerHTML = 'Clusters: Hunt &amp; Reffert 2024, from ESA Gaia Data 
 if (!gl) $('where').textContent = 'This browser has WebGL turned off, so only lines and labels can be shown.';
 
 setYear(NOW,true); paintCons(); paintStars();
-window.__map = {pix, names, starMag:()=>starMag, place, tooFaint, named,setYear, year:()=>year, conOn, setCons, CONS, S, NPOLE, AX:()=>AX, JOINTS, inYear, showTime, dir:o=>radec(o.p),goSky, sky:()=>sky, lock:()=>lock, cue:()=>cue, nearest, trail, look, radec,hold, info:()=>({W,X0,PPI}), aim, eye:()=>basis().eye, proj, setMode, zoom, pan, GC, cam, draw, resize, L, objs, pick, VIEWS};
+window.__map = {settings:()=>settings(), pix, names, starMag:()=>starMag, place, tooFaint, named,setYear, year:()=>year, conOn, setCons, CONS, S, NPOLE, AX:()=>AX, JOINTS, inYear, showTime, dir:o=>radec(o.p),goSky, sky:()=>sky, lock:()=>lock, cue:()=>cue, nearest, trail, look, radec,hold, info:()=>({W,X0,PPI}), aim, eye:()=>basis().eye, proj, setMode, zoom, pan, GC, cam, draw, resize, L, objs, pick, VIEWS};
+/* Settings are kept in this browser: layers, lines, constellations, names, sliders, date and 3D mode, but not the place you were looking from. */
+const settings = () => ({v:1, on:Object.fromEntries(Object.entries(L).map(([k,l])=>[k,l.on])), line:Object.fromEntries(Object.entries(S).map(([k,l])=>[k,l.on])),
+  con:[...conOn], sky:skySeen, kind:names.kind, deep:names.deep, magS:+$('magS').value, nameS:+$('nameS').value, age:+$('age').value, depth:+$('depth').value, year:S.date.on?Math.round(year):null, mode});
+function restore(d) {
+  if (!d || d.v!==1) return;
+  const slide = (id,v) => { if (Number.isFinite(v) && +$(id).value!==v) { $(id).value=v; $(id).oninput({target:$(id)}); } };
+  for (const k in L) if (typeof d.on?.[k]==='boolean') L[k].on=$('on-'+k).checked=d.on[k];
+  for (const k in S) if (k!=='date' && typeof d.line?.[k]==='boolean') S[k].on=$('line-'+k).checked=d.line[k];
+  if (Array.isArray(d.con)) setCons(d.con.filter(i=>CONS.some(o=>o.id===i))); skySeen=!!d.sky;
+  if (['none','nav','bright','all'].includes(d.kind)) names.kind=d.kind;
+  if (typeof d.deep==='boolean') names.deep=$('deepNames').checked=d.deep;
+  for (const id of ['magS','nameS','age','depth']) slide(id,d[id]);
+  paintStars(); if (!!d.line?.date!==S.date.on) showTime(!!d.line?.date);
+  if (S.date.on && Number.isFinite(d.year)) setYear(clamp(d.year,-10949,14951),true);
+  if (['','ana','par','x'].includes(d.mode) && d.mode!==mode) setMode(d.mode);
+  dirty = true;
+}
+const usual = settings(); let kept = '';
+try { $('remember').checked = localStorage.getItem('mw-remember')!=='off'; kept = $('remember').checked&&localStorage.getItem('mw-settings')||''; if (kept) restore(JSON.parse(kept)); } catch {}
+const keep = () => { if ($('remember').checked) try { const t=JSON.stringify(settings()); if (t!==kept) { if (kept||t!==JSON.stringify(usual)) localStorage.setItem('mw-settings',t); kept=t; } } catch {} };
+setInterval(keep,1000); addEventListener('pagehide',keep); document.addEventListener('visibilitychange',keep);
+$('remember').onchange = e => { const on=e.target.checked; try { if (on) localStorage.removeItem('mw-remember'); else { localStorage.setItem('mw-remember','off'); localStorage.removeItem('mw-settings'); } } catch {} kept=''; keep(); };
+$('reset').onclick = () => { restore(usual); keep(); };
+/* One favorite arrangement, settings and viewpoint together. It changes only when Save is pressed. */
+const getSetup = () => { try { const d=JSON.parse(localStorage.getItem('mw-setup')); return d&&d.set&&Array.isArray(d.cam?.t)&&[...d.cam.t,d.cam.yaw,d.cam.pitch,d.cam.d].every(Number.isFinite) ? d : null; } catch { return null; } };
+let sure = 0;
+function paintSetup(say) {
+  const d=getSetup(); clearTimeout(sure); sure=0; $('useSetup').hidden=!d; $('saveSetup').textContent = d?'Replace saved setup':'Save this setup';
+  $('setupSay').textContent = say || (d ? 'Saved '+new Date(d.at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : 'Keeps one favorite: every setting, and where you are looking from');
+}
+$('saveSetup').onclick = () => {
+  if (getSetup() && !sure) { $('saveSetup').textContent='Tap again to replace'; sure=setTimeout(paintSetup,4000); return; }
+  const c=goal?goal.to:cam, y=goal?goal.sky:sky;
+  try { localStorage.setItem('mw-setup',JSON.stringify({at:Date.now(), set:settings(), cam:{t:[...c.t],yaw:c.yaw,pitch:c.pitch,roll:c.roll||0,z:c.z||1,d:c.d}, sky:y?{ra:y.ra,dec:y.dec}:null, on:picked?[picked.k,picked.n]:null})); paintSetup('Saved'); }
+  catch { paintSetup('This browser would not save it'); }
+};
+$('useSetup').onclick = () => {
+  const d=getSetup(); if (!d) return paintSetup(); stopPlay(); spin=false; lock=null; remember(); hold(null);
+  const o=d.on&&objs.find(o=>o.k===d.on[0]&&o.n===d.on[1]); if (o) pick(o); restore(d.set);
+  if (d.sky) goSky(d.sky.ra,d.sky.dec,d.cam.z,false); else flyTo(d.cam,false);
+  if (innerWidth<760 && !$('sheet').hidden) $('open').click(); paintSetup();
+};
+paintSetup();
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({mode, cam:{...cam}, on:Object.fromEntries(Object.entries(L).map(([k,l])=>[k,l.on]))}));
 const start = d => { if (d?.cam) { Object.assign(cam,d.cam); spin=false; for (const k in d.on) if (L[k]) { L[k].on=d.on[k]; $('on-'+k).checked=d.on[k]; } if (d.mode) setMode(d.mode); } dirty=true; };
