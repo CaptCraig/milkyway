@@ -3,7 +3,7 @@
 An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 
 - `index.html` is the map itself.
-- `sky/` holds the pictures hung in space, one per Messier object plus 47 Tucanae (`mtuc.jpg`) and Omega Centauri (`moc.jpg`). M43 is in M42's picture; M32 and M110 are in M31's.
+- `sky/` holds the pictures hung in space, one per Messier object plus 47 Tucanae (`mtuc.jpg`), Omega Centauri (`moc.jpg`) and the Magellanic Clouds (`mlmc.jpg`, `msmc.jpg`). M43 is in M42's picture; M32 and M110 are in M31's.
 - `card.html` is the small moving preview shown on the captcraig.net home page.
 
 ## Data credits
@@ -14,6 +14,7 @@ An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 - **Pleiades stars:** Li, Pang and Tang 2021, "Pleiades member candidates via STARGO with Gaia EDR3" (https://zenodo.org/records/6336049), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes made: kept sky position, corrected distance, brightness and color, converted to galactic coordinates and rounded. The brightest members, missing from that list, come from HYG with an estimated depth.
 - **Nearby stars:** HYG database by David Nash (https://github.com/astronexus/HYG-Database), licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changes made: kept stars within 500 parsecs plus every star of magnitude 6.5 or brighter, gave the 206 of those with no usable distance a stand-in distance of 1,000 parsecs, converted positions to galactic coordinates, and rounded the values. The adapted star data in `index.html` is shared under the same license.
 - **Globular clusters and satellite galaxies:** the object table in galpy, by Jo Bovy (https://github.com/jobovy/galpy).
+- **Sizes, flattening, tilt and brightness of the satellite galaxies:** the Local Volume Database, by Andrew B. Pace (The Open Journal of Astrophysics 8, 142, 2025; https://github.com/apace7/local_volume_database, CC0). The stars in each swarm are invented, and so is its depth along the line of sight.
 - **Stellar streams:** galstreams, by Cecilia Mateu (https://github.com/cmateu/galstreams).
 - **Spiral arm curves:** the NE2001 electron density model of Cordes & Lazio, by way of the mwprop package, scaled to put the Sun 26,700 light-years from the center.
 
@@ -24,7 +25,7 @@ An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 
 Every picture in `sky/` is an adapted cutout: made with the hips2fits service of CDS, Strasbourg (https://alasky.cds.unistra.fr/hips-image-services/hips2fits), then darkened at the background, given soft round edges, and resized.
 
-- **Digitized Sky Survey (DSS2), colored by CDS:** all nebulae except M57 and M76, all open clusters, most globular clusters, and M31, M33, M77, M83 and M104. The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. The images are copyright AURA, Caltech, the UK SERC/PPARC (now STFC) and the Anglo-Australian Observatory, and are licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): **free for non-commercial use, with credit, and adapted versions carry the same license.** That applies to these files.
+- **Digitized Sky Survey (DSS2), colored by CDS:** all nebulae except M57 and M76, all open clusters, most globular clusters, the Magellanic Clouds, and M31, M33, M77, M83 and M104. The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. The images are copyright AURA, Caltech, the UK SERC/PPARC (now STFC) and the Anglo-Australian Observatory, and are licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): **free for non-commercial use, with credit, and adapted versions carry the same license.** That applies to these files.
 - **Sloan Digital Sky Survey (SDSS DR9):** the other galaxies, and globular clusters M2, M3, M5, M13, M15 and M92. https://www.sdss.org
 - **Pan-STARRS1 (PS1):** M57 and M76, and detail inside the burned-out centers of M1, M8, M20 and M27. The PS1 Surveys were made possible through contributions of the institutions listed at https://outerspace.stsci.edu/display/PANSTARRS
 - **SDSS** also supplies the center of M42 and M43, and **2MASS** (University of Massachusetts and IPAC/Caltech, funded by NASA and NSF) the shading in the centers of M22, M28, M62, 47 Tucanae and Omega Centauri.
