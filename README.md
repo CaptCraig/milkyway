@@ -19,7 +19,7 @@ An interactive 3D map of our galaxy, at https://captcraig.net/milkyway/
 - **Spiral arm curves:** the NE2001 electron density model of Cordes & Lazio, by way of the mwprop package, scaled to put the Sun 26,700 light-years from the center.
 
 - **Other Messier objects:** positions and sizes from OpenNGC by Mattia Verga (https://github.com/mattiaverga/OpenNGC), licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); values were rounded, and the Sombrero's disk was flattened to match its nearly edge-on tilt. Distances are approximate, mostly midpoints of the ranges in Wikipedia's List of Messier objects.
-- **Simulated clusters (M13 and Omega Centauri):** core radius, concentration and flattening from the Harris catalog of globular clusters (Harris 1996, 2010 edition), with the King (1962) density law.
+- **Simulated clusters (147 of the 161 globular clusters):** core, half-light and outer radii from the Harris catalog of globular clusters (Harris 1996, 2010 edition), partly by way of clustertools by Jeremy Webb (https://github.com/webbjj/clustertools), with the King (1962) density law. The number of stars drawn follows each cluster's mass. Flattening is included for the few clusters where it is listed.
 
 ## Picture credits
 
