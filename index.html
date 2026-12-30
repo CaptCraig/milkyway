@@ -59,6 +59,8 @@ header p{margin:4px 0 0;font-size:15px;color:var(--dim)}
 body{--lift:76px}
 button.cue{border-color:#ffd9b8;color:#ffd9b8;box-shadow:0 0 0 1px #ffd9b8,0 0 14px rgba(255,217,184,.45)}
 #acts{position:fixed;left:16px;bottom:var(--lift);display:flex;gap:8px;z-index:3}
+#what{position:absolute;left:4px;bottom:48px;margin:0;font-size:15px;line-height:22px;white-space:nowrap;color:var(--dim);text-shadow:0 1px 6px var(--bg),0 0 3px var(--bg);pointer-events:none}
+body:has(#what:not([hidden])) #card{bottom:calc(var(--lift) + 76px)}
 #card{left:16px;right:16px;bottom:calc(var(--lift) + 52px);max-width:380px;padding:14px 16px}
 #card h2{font-size:21px;font-weight:600;line-height:1.15;margin:0 40px 6px 0}
 #card p{margin:0 0 4px;color:var(--dim);font-size:15px}
@@ -188,7 +190,7 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 <div id="hits" aria-live="polite"></div>
 </section>
 <section id="card" hidden aria-live="polite"><button class="x" aria-label="Close">×</button><h2></h2><div id="facts"></div><p id="pic" hidden></p></section>
-<div id="acts" hidden><button id="info" aria-pressed="false" aria-controls="card">Info</button><button id="fly">Fly there</button><button id="from">From the Sun</button></div>
+<div id="acts" hidden><p id="what" role="status" hidden></p><button id="info" aria-pressed="false" aria-controls="card">Info</button><button id="fly">Fly there</button><button id="from">From the Sun</button></div>
 <button id="drag"></button>
 <nav id="views" aria-label="Views"><a href="https://captcraig.net/">⌂ Home</a></nav>
 
@@ -264,7 +266,7 @@ for (const [m,n,t] of [...MNEB,...MGAL]) { MNUM[n] = 'M'+m; NICK[n] = t ? `${t} 
 const LABELED = new Set(['Melotte 22','Melotte 25','NGC 2632','NGC 869','NGC 6705','Melotte 20','NGC 6475','NGC 2682','IC 2602']);
 /* Globulars drawn as balls of stars when you get close. rc = core radius and c = log(tidal/core radius), from the Harris catalog (2010); e = flattening. */
 const SIM = {
-  'NGC 5139':{ra:201.697, de:-47.480, rc:2.37, c:1.31, e:.17, stars:16000, dot:.85, fly:.13},
+  'NGC 5139':{ra:201.697, de:-47.480, rc:2.37, c:1.31, e:.17, stars:16000, dot:.85, fly:.075},
   'NGC 6205':{ra:250.423, de:36.460, rc:.62, c:1.53, e:.11, stars:9000, dot:.42, fly:.06}
 };
 /* Wide-field pictures hung in space, one per object, made from sky surveys. Key: Messier number.
@@ -448,7 +450,7 @@ const L = {
   near:    {on:true,  c:'#ffb3a0', t:'Andromeda and Triangulum', s:'Real positions and pictures, always shown as they look from Earth'},
   neb:     {on:true,  c:'#ff8f8f', t:'Nebulae and odd Messier objects', s:MNEB.length+' real positions. From the side, their glow is drawn by formula'},
   mgal:    {on:true,  c:'#c9d6ff', t:'Messier galaxies', s:MGAL.length+' more, up to 84 million light-years away, always shown as they look from Earth'},
-  sim:     {on:true,  c:'#ffe070', t:'Some objects simulated', s:objs.filter(o=>o.rc).length+' globular clusters and all the satellite galaxies up close: true size and shape, invented stars'},
+  sim:     {on:true,  c:'#ffe070', t:'Some objects simulated', s:objs.filter(o=>o.rc).length+' globular clusters and all the satellite galaxies in 3D: true size and shape, invented stars. A globular with a picture shows that instead when seen from Earth’s direction'},
   photo:   {on:true,  c:'#9fd0ff', t:'Real pictures', s:'All 110 Messier objects, 47 Tucanae, Omega Centauri and the Magellanic Clouds as a small telescope shows them, in place and at true size. Nebulae and clusters fade when you leave Earth’s side'},
   streams: {on:false, c:'#c78bff', t:'Stellar streams', s:D.streams.length+' trails of torn-apart clusters and galaxies'}
 };
@@ -606,7 +608,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = 'a3d9c428f7';
+const BUILD = '9040869945';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
@@ -738,6 +740,7 @@ const pix = Object.entries(PIX).map(([m,[wide,ra,de,from,turn=0,file,credit]]) =
 /* these sit inside a neighbor's picture */
 for (const [n,host] of [['M43','M42'],['M32','M31'],['M110','M31']]) { const o=objs.find(o=>MNUM[o.n]===n), h=objs.find(o=>o.n===host||MNUM[o.n]===host); if (o&&h) { o.host=h; o.p.guest=true; } }
 let fetching = 0, frame = 0;
+const a0 = (P,o) => gl && !P.bad && L.photo.on && L[o.k].on;
 /* How strongly each picture shows: fully from Earth's direction, gone about 35 degrees away from it, where it would look like a flat card. */
 function weigh() {
   frame++; const want = [];
@@ -745,15 +748,20 @@ function weigh() {
     const o=P.o, go=o.v?o.p.map((v,i)=>v-o.p0[i]):null, d=P.d=P.c.map((v,i)=>v+(go?go[i]:0)-B.eye[i]), w=Math.hypot(...d)||1e-9, px=P.px=2*P.h*F/w, far=o.k==='mgal'||o.k==='near', cos=dot(d,P.los)/w;
     if (far) { const v=d.map(c=>c/w), t=1/Math.max(1e-5,1+cos), s=P.los.map((c,i)=>c+v[i]); for (const [k,f] of [['a','a0'],['b','b0']]) { const x=P[f]||(P[f]=P[k]), m=dot(x,v)*t; P[k]=x.map((c,i)=>c-m*s[i]); } }   // galaxies are too far off for a side view: the picture always faces you, as it does from Earth
     let a = gl && !P.bad && L.photo.on && L[o.k].on && !(o.k==='clusters'&&maxAge<10&&o.age>maxAge) ? (far?1:fade(cos,.82,.975))*fade(px,14,40)*fade(w,P.h*.3,P.h*1.1) : 0;
-    if (L.sim.on && SIM[o.n]) a *= fade(w,1,4);                             // the ball of stars takes over up close
+    const ball = o.k==='glob' && o.rc && L.sim.on;
+    if (ball) {   /* a globular shows one or the other: its picture along Earth's line of sight, until the flatness would show, and its ball of stars everywhere else. A quick dissolve between them */
+      const was=P.real??0, on=!!a0(P,o) && cos>(P.want?.975:.985) && w>P.h*(P.want?5.2:5.8); P.want=on; const now=performance.now(), step=still||!P.seenAt||now-P.seenAt>400?1:(now-P.seenAt)/500; P.seenAt=now;
+      P.real = on ? Math.min(1,was+step) : Math.max(0,was-step); if (P.real!==(on?1:0)) dirty=true; a = P.real*fade(px,14,40)*(a0(P,o)?1:0);
+    }
     if (o===PLEI && L.stars.on) a *= fade(w/Math.hypot(...o.p),.3,.65);     // and so do the real Pleiades
     const deep=dot(d,B.fw), r=px*.5; P.vis = a>0 && deep>0 && Math.abs(dot(d,B.rt)*F/deep)<W/2+r && Math.abs(dot(d,B.up)*F/deep)<H/2+r;
-    if (P.vis) { P.used=frame; if (!P.tex) { if (!P.busy) want.push(P); } else if (P.ramp<1) { P.ramp=still?1:Math.min(1,P.ramp+.06); dirty=true; } }
+    if (goal && o===picked && !P.tex && !P.busy && a0(P,o)) want.push(P);   // on the way: have it ready
+    if (P.vis) { P.used=frame; if (!P.tex) { if (!P.busy && !want.includes(P)) want.push(P); } else if (P.ramp<1) { P.ramp=still?1:Math.min(1,P.ramp+.06); dirty=true; } }
     P.show = P.tex ? a*P.ramp : 0; o.seen = P.show; o.p.drop = P.show>.5&&px>90 ? Math.min(px*.42,H) : 0;
   }
   for (const o of objs) if (o.host) { const P=o.host.pix; o.seen = o.host.seen*(o.k==='mgal'&&P&&P.d?fade(dot(P.d,P.los)/Math.hypot(...P.d),.97,.995):1); }   // off to the side, a companion gets its own dot back
   for (const o of swarms) { const w=away(o), show=o.pix?o.pix.show:0; o.cloud = gl&&L.sat.on&&L.sim.on ? fade(o.rh*F/w,3,12)*(o===picked ? 1 : picked&&filled(picked) ? 0 : sky ? fade(cam.z||1,2,6)*.6 : Math.max(fade(cam.d,3,12),1-fade(w/o.rh,8,14))) : 0; o.seen = 1-(1-show)*(1-o.cloud); }
-  for (const o of balls) { const w=away(o), show=o.pix?o.pix.show:0; o.cloud = gl&&L.glob.on&&L.sim.on ? fade(o.rh*F/w,2.5,9)*(o!==picked&&sky ? fade(cam.z||1,2,6)*.6 : 1) : 0; o.seen = 1-(1-show)*(1-o.cloud); }
+  for (const o of balls) { const w=away(o), show=o.pix?o.pix.show:0; o.cloud = gl&&L.glob.on&&L.sim.on ? fade(o.rh*F/w,2.5,9)*(o!==picked&&sky ? fade(cam.z||1,2,6)*.6 : 1) : 0; if (o.pix) { const P=o.pix; o.cloud *= 1-(P.real||0)*(P.tex?P.ramp:P.px<40?1:0); } o.seen = 1-(1-show)*(1-o.cloud); }
   want.sort((p,q)=>q.px-p.px); for (const P of want.slice(0,Math.max(0,3-fetching))) fetchPix(P);
 }
 function fetchPix(P) {
@@ -869,7 +877,7 @@ function draw() {
       if (L.neb.on) layer('haze', (1-(PLEI.seen||0))*(1-fade(w,.05,.2)), 1, 130, 1);
       if (L.stars.on) layer('sisters', near1*(1-fade(z,.3,3)), 1.5, 30, .25); }
     if (L.glob.on) { layer('glob', near1*calm, 2.6, 10, .3);
-      for (const o of balls) if (o.cloud>0) { if (!o.ball) buildBall(o); const a=o.cloud*(1-(o.pix?o.pix.show:0)); if (a>0) layer(o.ball, a, .8, 10, .2); } }
+      for (const o of balls) if (o.cloud>0) { if (!o.ball) buildBall(o); const a=o.cloud; if (a>0) layer(o.ball, a, .8, 10, .2); } }
     if (L.neb.on) { layer('nebdot', 1-fade(z,20,60), 3, 7, .5); layer('neb', 1-fade(z,4,12), 1, 90, 1); }
     if (L.mgal.on) { const g=Math.max(fade(z,40,150),.7*(1-near1)); layer('galdot', g, near1<.5?2.4:6, near1<.5?5:8, near1<.5?.5:.3); }
     if (L.near.on) layer('near', near1<.5?.7:1, near1<.5?2.6:7, 9, .3);
@@ -879,7 +887,8 @@ function draw() {
     });
     gl.colorMask(true,true,true,true);
   }
-  if (picked) { const shot=flat(picked); $('from').textContent = shot?'See its picture':'From the Sun'; $('from').hidden = shot ? !!sky&&filled(picked) : !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref'||!solid(picked) ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !(L.photo.on && (picked.pix||picked.host) && picked!==PLEI && !(SIM[picked.n]&&L.sim.on) && dot(norm(picked.p),norm(picked.p.map((v,i)=>v-B.eye[i])))<.95) && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
+  if (picked) { const P=(picked.host||picked).pix, v=P?P.show:0, m=picked.rc||picked.k==='sat'?picked.cloud||0:0, t=v>.5&&v>=m&&P.px>40?'Real picture':m>.5?'3D model, stars invented':''; if ($('what').textContent!==t) { $('what').textContent=t; $('what').hidden=!t; } }
+  if (picked) { const shot=flat(picked); $('from').textContent = shot?'See its picture':'From the Sun'; $('from').hidden = shot ? !!sky&&filled(picked) : !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref'||!solid(picked) ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !(L.photo.on && (picked.pix||picked.host) && picked!==PLEI && !(picked.rc&&L.sim.on) && dot(norm(picked.p),norm(picked.p.map((v,i)=>v-B.eye[i])))<.95) && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
   ov.save(); ov.setTransform(1,0,0,1,0,0); ov.clearRect(0,0,$('ov').width,$('ov').height); ov.restore();   // every pixel, whatever the browser's bars have done to the width
   if (L.arms.on) for (const a of D.arms) line(a,2,L.arms.c,1.4,dim*.6*fade(z,1.5,6)*(1-fade(z,90,220)));
   refs(); skyLines(z); rail(z);
@@ -888,7 +897,7 @@ function draw() {
   const low = $('time').hidden?70:H-$('time').offsetTop+6, boxes = split() ? [[0,0,W,X0<250?88:34],[0,H-low,W,H],[0,0,0,0]] : [[0,0,220,$('back').hidden?80:134],[W-170,0,W,110],[0,H-low,W,H]];
   /* keep other names off the picture being looked at; M32, M43 and M110 belong to theirs */
   if (picked && filled(picked)) { const q=proj(picked.p), k=(picked.host||picked).pix.px*.36; if (q && !picked.host) boxes.push([q[0]-k,q[1]-k,q[0]+k,q[1]+k,1]); }
-  if (chosen && !split()) boxes.push([0,H-low-50,Math.min(W,320),H]);
+  if (chosen && !split()) boxes.push([0,H-low-($('what').hidden?50:76),Math.min(W,320),H]);
   if (!$('rail').hidden && !split()) boxes.push([0,140,96,152+$('rail').offsetHeight]);
   const label = (t,p,c,size=14,force) => { if (!force && picked && t===picked.title && !(picked.k==='gc'&&z>=200)) return; const q=proj(p); if (q&&p.drop) q[1]+=p.drop; if (!q||q[0]<0||q[0]>W||q[1]<0||q[1]>H) return;
     ov.font=`500 ${size}px Jost,Futura,system-ui,sans-serif`; const w=ov.measureText(t).width; const at=[[q[0]+9,q[1]],[q[0]-9-w,q[1]],[q[0]-w/2,q[1]-size-4],[q[0]-w/2,q[1]+size+4]].map(([x,y])=>({x,y,b:[x-3,y-size*.7,x+w+3,y+size*.7]}));
@@ -920,13 +929,13 @@ function draw() {
   if (sky) { const px=F*DEG, n=[30,20,10,5,2,1,.5,.2,1/12,1/30,1/60,1/120,1/360,1/720].find(v=>v*px<=110)||1/720; $('where').textContent=`${n>=.2?n+'°':n>=1/60?Math.round(n*60)+'′':Math.round(n*3600)+'″'}, looking from the Sun`; ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n*px,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n*px,67); ov.lineTo(16+n*px,77); ov.stroke(); return; }
   // scale bar at the depth of the point being orbited
   const per = LY*cam.d/F, raw = per*90, e = Math.pow(10,Math.floor(Math.log10(raw))), n = [5,2,1].find(v=>v*e<=raw)*e;
-  $('where').textContent = `${n.toLocaleString('en-US')} light-year${n===1?'':'s'}${cam.d<=NEAREST*1.01?' (closest zoom)':''}${balls.some(inside)?' · simulated':''}`;
+  $('where').textContent = `${n.toLocaleString('en-US')} light-year${n===1?'':'s'}${cam.d<=NEAREST*1.01?' (closest zoom)':''}${!picked&&balls.some(inside)?' · simulated':''}`;
   ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n/per,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n/per,67); ov.lineTo(16+n/per,77); ov.stroke();
 }
 let last = 0;
 function tick(t) {
   const dt = Math.min(50,t-last); last = t;
-  if (goal) { let u=clamp((t-goal.s)/1600,0,1); /* the frame clock can lag behind the click */ const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, a=goal.from, b=goal.to;
+  if (goal) { let u=clamp((t-goal.s)/(goal.ms||1600),0,1); /* the frame clock can lag behind the click */ const e=goal.ms?1-Math.pow(1-(u<.15?u*u/.3:u-.075)/.925,2.5):u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, a=goal.from, b=goal.to;
     // move toward the target in step with the zoom, so it stays on screen
     cam.d=a.d*Math.pow(b.d/a.d,e); const s=Math.abs(b.d-a.d)<.01*a.d?e:(cam.d-a.d)/(b.d-a.d);
     cam.t=mix(a.t,b.t,clamp(s,0,1)); cam.yaw=a.yaw+(b.yaw-a.yaw)*e; cam.pitch=a.pitch+(b.pitch-a.pitch)*e; cam.roll=a.roll+(b.roll-a.roll)*e; cam.z=a.z*Math.pow(b.z/a.z,e); lens(); dirty=true; if (u>=1) { const s=goal.sky; goal=null; if (s) { sky=s; stand(); } } }
@@ -1091,7 +1100,8 @@ $('back').onclick = goBack;
 function aside(o) { const q=o.stars.filter(q=>!q.far).map(q=>q.p), c=[0,1,2].map(i=>q.reduce((s,p)=>s+p[i],0)/q.length), rms=Math.sqrt(q.reduce((s,p)=>s+(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2,0)/q.length);
   spin=false; setCons([o.id]); flyTo({t:c, yaw:Math.atan2(-c[1],-c[0])+1.25, pitch:.35, d:Math.max(.02,Math.min(1.2,Math.max(rms*2.6,Math.hypot(...c)*1.1)*Math.max(1,1.2*F0/W)))}); hold(null); lock=null; }
 $('fly').onclick = () => { if (!picked) return; if (picked.k==='con') return aside(picked); B = basis(); const o=picked, d=Math.min(flyDist(o),away(o)), r=Math.hypot(...o.p); spin=false;
-  flyTo((o===PLEI&&away(o)>d*1.05)||(L.photo.on&&(o.pix||o.host)&&o!==PLEI) ? {t:[...o.p],yaw:Math.atan2(-o.p[1],-o.p[0]),pitch:Math.asin(-o.p[2]/r),d} : {t:[...o.p],yaw:cam.yaw,pitch:clamp(cam.pitch,-.9,.9),d:Math.max(NEAREST,d)}); };
+  const line = !!sky || dot(norm(o.p),norm(o.p.map((v,i)=>v-B.eye[i])))>.9, slow = line && o.rc && o.pix && L.photo.on && L.sim.on && away(o)>o.pix.h*30;
+  flyTo((o===PLEI&&away(o)>d*1.05)||(L.photo.on&&(o.pix||o.host)&&o!==PLEI&&(line||!(o.rc&&L.sim.on))) ? {t:[...o.p],yaw:Math.atan2(-o.p[1],-o.p[0]),pitch:Math.asin(-o.p[2]/r),d} : {t:[...o.p],yaw:cam.yaw,pitch:clamp(cam.pitch,-.9,.9),d:Math.max(NEAREST,d)}); if (goal && slow) goal.ms=5000; };   // time to watch the picture grow
 
 /* ---------- controls ---------- */
 for (const [n,v] of Object.entries(VIEWS)) { const b=document.createElement('button'); b.textContent=n; if (n==='Whole galaxy') b.className='home'; if (n==='Our region') b.id='region'; b.onclick=()=>{ spin=false; lock=null; hold(v.t.every(c=>c===0) ? objs.find(o=>o.k==='sun') : null); flyTo(v); }; $('views').append(b);
@@ -1137,12 +1147,12 @@ $('nameS').oninput = e => { const v=+$('nameS').value; if (e instanceof Event) n
 /* stand the sliders beside the map, or lay them in the Sky panel */
 let railKey = '';
 function rail(z) {
-  const room = FULL>=760 && H>=540 && (!split() || X0>=92), show = room && L.stars.on && (!!sky || z<2), key=[room,show,FULL,H,$('card').hidden,$('acts').hidden,$('time').hidden,picked&&picked.n].join();
+  const room = FULL>=760 && H>=540 && (!split() || X0>=92), show = room && L.stars.on && (!!sky || z<2), key=[room,show,FULL,H,$('card').hidden,$('acts').hidden,$('time').hidden,$('what').hidden,picked&&picked.n].join();
   if (key===railKey) return; railKey = key;
   const to = $(room?'railCols':'magHome'); if ($('magBox').parentNode!==to) to.append($('magBox'),$('nameBox'));
   $('magNote').textContent = (room ? 'The two Magnitude sliders stand at the left of the map whenever its stars are in view. ' : 'Slide right for fainter stars and more names. ')+'Star clusters stay whole. From the Sun, you see only the stars your eye could at that zoom.';
   $('rail').hidden = !show; if (!show) return;
-  const floor = [$('card'),$('acts'),$('time'),$('views')].filter(e=>!e.hidden).reduce((m,e)=>Math.min(m,e.getBoundingClientRect().top),H);
+  const floor = [$('card'),$('what'),$('acts'),$('time'),$('views')].filter(e=>!e.hidden).reduce((m,e)=>Math.min(m,e.getBoundingClientRect().top),H);
   $('rail').style.setProperty('--len', clamp(floor-142-10-76,150,360)+'px');
 }
 if (innerWidth>=760 && innerHeight>=700) for (const d of $('sheet4').querySelectorAll('details')) d.open=true;
