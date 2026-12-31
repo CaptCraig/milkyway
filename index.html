@@ -19,6 +19,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
+/* sliders drawn here, not by the browser, so they look the same everywhere (Safari on the Mac grays out its own) */
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;margin:0;padding:0;outline:none;cursor:pointer;--fill:linear-gradient(to right,var(--hot) calc(13px + (100% - 26px)*var(--p,.5)),#4a4163 0)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--fill)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-10.5px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0009}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0009}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--hot)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--hot)}
 :root{color-scheme:dark;--bg:#0c0914;--panel:#1a1528f2;--line:#3d3455;--ink:#f3effa;--dim:#b9b0cc;--hot:#ff7fb6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -52,7 +60,7 @@ header p{margin:4px 0 0;font-size:15px;color:var(--dim)}
 #sheet3 label.row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;min-height:48px;cursor:pointer}
 #sheet3 small{display:block;color:var(--dim);font-size:13px;line-height:1.25}
 #sheet3 input[type=radio]{width:20px;height:20px;accent-color:var(--hot)}
-#depth,#gap{width:100%;height:32px;accent-color:var(--hot)}
+#depth,#gap{width:100%;height:32px}
 #ov.ana{mix-blend-mode:screen}
 @media(max-width:480px){h1{font-size:20px}}
 #card,#sheet{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -92,7 +100,7 @@ body:has(#what:not([hidden])) #card{bottom:calc(var(--lift) + 76px)}
 #sheet4 summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--dim)}
 #sheet4 details[open] summary::after{content:'–'}
 #sheet4 .lab{margin:8px 0 4px}
-#magS,#nameS{width:100%;height:32px;accent-color:var(--hot)}
+#magS,#nameS{width:100%;height:32px}
 /* the two brightness sliders stand beside the map where there is room, and otherwise lie in the Sky panel */
 #rail{position:fixed;z-index:3;left:8px;top:142px;width:84px;padding:6px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:center}
 #rail h2{margin:0;font-size:14px;font-weight:500;line-height:1.3;color:var(--dim)}
@@ -109,7 +117,7 @@ body:has(#what:not([hidden])) #card{bottom:calc(var(--lift) + 76px)}
 #sheet4 label.row small{display:block;color:var(--dim);font-size:13px;line-height:1.25}
 #sheet4 input[type=checkbox]{width:20px;height:20px;accent-color:var(--c,var(--hot))}
 #time{position:fixed;z-index:4;left:16px;right:16px;bottom:72px;max-width:640px;margin:auto;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-#time input{flex:1;height:44px;accent-color:var(--hot)}
+#time input{flex:1;height:44px}
 #time b{flex:none;width:84px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 #time button{flex:none;padding:0 12px}
 #time .x{border:0;background:none;font-size:20px;padding:0 8px}
@@ -124,7 +132,7 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 #hits{overflow-y:auto}
 #hits small{display:block;color:var(--dim);font-size:13px;line-height:1.2}
 #hits p{margin:8px 0;color:var(--dim);font-size:15px}
-#age{width:100%;height:32px;accent-color:var(--hot)}
+#age{width:100%;height:32px}
 .bar{height:6px;border-radius:3px;background:linear-gradient(90deg,#69c6ff,#e9ecff 50%,#ff9a62)}
 .lab{display:flex;justify-content:space-between;font-size:15px;margin-top:10px}
 .note{font-size:14px;color:var(--dim);border-top:1px solid var(--line);margin:12px 0 0;padding-top:10px}
@@ -608,7 +616,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = 'd5d849e05c';
+const BUILD = '9ce33b6506';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
@@ -629,7 +637,13 @@ function swing(b, a, part=1) {
   const turn = v => { const x=cross(k,v), d=dot(k,v)*(1-c); return v.map((n,i)=>n*c+x[i]*q+k[i]*d); }, o=skyAxes(), los=turn(o.los), up=turn(o.up);
   [sky.ra,sky.dec]=radec(los); const f=skyFrame(sky.ra,sky.dec), t=Math.atan2(dot(up,f.E),dot(up,f.N))/DEG; sky.tilt=Math.abs(t)<.02?0:t;
 }
-const busy = () => { sky.to=null; sky.then=null; sky.roll=null; sky.at=performance.now(); };
+const bars = [...document.querySelectorAll('input[type=range]')], paintBars = () => { for (const e of bars) if (e.value!==e.was) { e.was=e.value; e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)); } };
+/* Where the sky stands due south (or north) at midnight tonight: opposite the Sun, on the celestial equator, so there is as much sky to the north as to the south */
+function midnight() {
+  const n=Date.now()/864e5-10957.5, g=(357.528+.9856003*n)*DEG, l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g)-.0000382*n)*DEG, e=23.4393*DEG;   // the Sun's longitude, then its right ascension
+  goSky(((Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/DEG+180)%360+360)%360,0); (goal?goal.sky:sky).mid='midnight sky, '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+const busy = () => { sky.mid=null; sky.to=null; sky.then=null; sky.roll=null; sky.at=performance.now(); };
 const look = (dx,dy,x=W/2+dx,y=H/2+dy) => { busy(); if (free()) swing(ray(x,y),ray(x-dx,y-dy)); else { sky.ra += dx/F/DEG/Math.max(.05,Math.cos(sky.dec*DEG)); sky.dec += dy/F/DEG; } stand(); };
 /* north comes back up: about a second for half a turn */
 function righten(t) {
@@ -927,14 +941,14 @@ function draw() {
   }
   if (cue && cue!==picked) { const q=proj(cue.p); if (q) { each((e,tint) => { ov.setLineDash([4,4]); ov.beginPath(); ov.arc(q[0]+shift(e,q[2]),q[1],17,0,7); ov.strokeStyle=tint||'#ffd66b'; ov.lineWidth=2; ov.stroke(); ov.setLineDash([]); }); boxes.length=split()?2:3; label((sky?'':'→ ')+cue.title,cue.p,'#ffd66b',15,true); } }
   if (split()) each(() => { ov.beginPath(); ov.arc(W/2, 6, 3.5, 0, 7); ov.fillStyle='#fff'; ov.fill(); });  // aiming dots
-  if (sky) { const px=F*DEG, n=[30,20,10,5,2,1,.5,.2,1/12,1/30,1/60,1/120,1/360,1/720].find(v=>v*px<=110)||1/720; $('where').textContent=`${n>=.2?n+'°':n>=1/60?Math.round(n*60)+'′':Math.round(n*3600)+'″'}, looking from the Sun`; ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n*px,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n*px,67); ov.lineTo(16+n*px,77); ov.stroke(); return; }
+  if (sky) { const px=F*DEG, n=[30,20,10,5,2,1,.5,.2,1/12,1/30,1/60,1/120,1/360,1/720].find(v=>v*px<=110)||1/720; $('where').textContent=`${n>=.2?n+'°':n>=1/60?Math.round(n*60)+'′':Math.round(n*3600)+'″'}, ${sky.mid||'looking from the Sun'}`; ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n*px,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n*px,67); ov.lineTo(16+n*px,77); ov.stroke(); return; }
   // scale bar at the depth of the point being orbited
   const per = LY*cam.d/F, raw = per*90, e = Math.pow(10,Math.floor(Math.log10(raw))), n = [5,2,1].find(v=>v*e<=raw)*e;
   $('where').textContent = `${n.toLocaleString('en-US')} light-year${n===1?'':'s'}${cam.d<=NEAREST*1.01?' (closest zoom)':''}${!picked&&balls.some(inside)?' · simulated':''}`;
   ov.strokeStyle='#b9b0cc'; ov.lineWidth=2; ov.beginPath(); ov.moveTo(16,72); ov.lineTo(16+n/per,72); ov.moveTo(16,67); ov.lineTo(16,77); ov.moveTo(16+n/per,67); ov.lineTo(16+n/per,77); ov.stroke();
 }
 let last = 0;
-function tick(t) {
+function tick(t) { paintBars();
   const dt = Math.min(50,t-last); last = t;
   if (goal) { let u=clamp((t-goal.s)/(goal.ms||1600),0,1); /* the frame clock can lag behind the click */ const e=goal.ms?1-Math.pow(1-(u<.15?u*u/.3:u-.075)/.925,2.5):u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, a=goal.from, b=goal.to;
     // move toward the target in step with the zoom, so it stays on screen
@@ -1118,7 +1132,7 @@ $('fly').onclick = () => { if (!picked) return; if (picked.k==='con') return asi
 
 /* ---------- controls ---------- */
 for (const [n,v] of Object.entries(VIEWS)) { const b=document.createElement('button'); b.textContent=n; if (n==='Whole galaxy') b.className='home'; if (n==='Our region') b.id='region'; b.onclick=()=>{ spin=false; lock=null; hold(v.t.every(c=>c===0) ? objs.find(o=>o.k==='sun') : null); flyTo(v); }; $('views').append(b);
-  if (n==='Our region') { const c=document.createElement('button'); c.textContent='Sky from the Sun'; c.onclick=()=>{ spin=false; lock=null; const p=picked&&picked.k!=='sun'&&picked; hold(null); goSky(...(p?radec(p.p):[83,2])); }; $('views').append(c); } }
+  if (n==='Our region') { const c=document.createElement('button'); c.textContent='Sky from the Sun'; c.onclick=()=>{ spin=false; lock=null; const p=picked&&picked.k!=='sun'&&picked; hold(null); if (p) goSky(...radec(p.p)); else midnight(); }; $('views').append(c); } }
 for (const [k,l] of Object.entries(L)) {
   const r=document.createElement('label'); r.className='row'; r.style.setProperty('--c',l.c);
   const i=document.createElement('input'); i.type='checkbox'; i.id='on-'+k; i.checked=l.on; i.onchange=()=>{ l.on=i.checked; dirty=true; };
