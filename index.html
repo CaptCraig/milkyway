@@ -190,7 +190,7 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 <div id="hits" aria-live="polite"></div>
 </section>
 <section id="card" hidden aria-live="polite"><button class="x" aria-label="Close">×</button><h2></h2><div id="facts"></div><p id="pic" hidden></p></section>
-<div id="acts" hidden><p id="what" role="status" hidden></p><button id="info" aria-pressed="false" aria-controls="card">Info</button><button id="fly">Fly there</button><button id="from">From the Sun</button></div>
+<div id="acts" hidden><p id="what" role="status" hidden></p><button id="info" aria-pressed="false" aria-controls="card">Info</button><button id="fly">Fly there</button><button id="turn" hidden aria-label="Rotate it, to see its depth">⟳ Rotate</button><button id="from">From the Sun</button></div>
 <button id="drag"></button>
 <nav id="views" aria-label="Views"><a href="https://captcraig.net/">⌂ Home</a></nav>
 
@@ -608,7 +608,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = '9040869945';
+const BUILD = 'd5d849e05c';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
@@ -629,7 +629,7 @@ function swing(b, a, part=1) {
   const turn = v => { const x=cross(k,v), d=dot(k,v)*(1-c); return v.map((n,i)=>n*c+x[i]*q+k[i]*d); }, o=skyAxes(), los=turn(o.los), up=turn(o.up);
   [sky.ra,sky.dec]=radec(los); const f=skyFrame(sky.ra,sky.dec), t=Math.atan2(dot(up,f.E),dot(up,f.N))/DEG; sky.tilt=Math.abs(t)<.02?0:t;
 }
-const busy = () => { sky.to=null; sky.roll=null; sky.at=performance.now(); };
+const busy = () => { sky.to=null; sky.then=null; sky.roll=null; sky.at=performance.now(); };
 const look = (dx,dy,x=W/2+dx,y=H/2+dy) => { busy(); if (free()) swing(ray(x,y),ray(x-dx,y-dy)); else { sky.ra += dx/F/DEG/Math.max(.05,Math.cos(sky.dec*DEG)); sky.dec += dy/F/DEG; } stand(); };
 /* north comes back up: about a second for half a turn */
 function righten(t) {
@@ -673,7 +673,7 @@ function unchoose(b) {
 }
 function goBack() { let b=trail.pop(); while (b?.sel && b.sel!==picked) b=trail.pop(); $('back').hidden=!trail.length; if (!b) return; if (b.sel) return unchoose(b); spin=false; lock=null; if (b.picked) pick(b.picked); else hold(null); if (b.sky) goSky(b.sky.ra,b.sky.dec,b.cam.z,false); else flyTo(b.cam,false); }
 function flyTo(v, mark=true) {
-  if (mark) remember(); v = {roll:0,z:1,...v}; cam.roll=cam.roll||0; cam.z=cam.z||1; sky=null; focus=null; $('drag').hidden=chosen;
+  if (mark) remember(); v = {roll:0,z:1,...v}; cam.roll=cam.roll||0; cam.z=cam.z||1; sky=null; focus=null; cam.keep=0; $('drag').hidden=chosen;
   const tip = ((v.roll-cam.roll)%6.28318+9.42477)%6.28318-3.14159;
   const turn = ((v.yaw-cam.yaw)%6.28318+9.42477)%6.28318-3.14159;
   goal = {from:{...cam,t:[...cam.t]}, to:{...v, yaw:cam.yaw+turn, roll:cam.roll+tip}, s:performance.now()};
@@ -887,7 +887,8 @@ function draw() {
     });
     gl.colorMask(true,true,true,true);
   }
-  if (picked) { const P=(picked.host||picked).pix, v=P?P.show:0, m=picked.rc||picked.k==='sat'?picked.cloud||0:0, t=v>.5&&v>=m&&P.px>40?'Real picture':m>.5?'3D model, stars invented':''; if ($('what').textContent!==t) { $('what').textContent=t; $('what').hidden=!t; } }
+  if (picked) { const P=(picked.host||picked).pix, v=P?P.show:0, m=picked.rc||picked.k==='sat'?picked.cloud||0:0, t=v>.5&&v>=m&&P.px>40?'Real picture':m>.5?'3D model, stars invented':picked.k==='clusters'&&!picked.rc&&solid(picked)&&L.stars.on&&!sky&&away(picked)<.06?'Real stars, in 3D':''; if ($('what').textContent!==t) { $('what').textContent=t; $('what').hidden=!t; } }
+  $('turn').hidden = !(sky && picked && turnable(picked));
   if (picked) { const shot=flat(picked); $('from').textContent = shot?'See its picture':'From the Sun'; $('from').hidden = shot ? !!sky&&filled(picked) : !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref'||!solid(picked) ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !(L.photo.on && (picked.pix||picked.host) && picked!==PLEI && !(picked.rc&&L.sim.on) && dot(norm(picked.p),norm(picked.p.map((v,i)=>v-B.eye[i])))<.95) && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
   ov.save(); ov.setTransform(1,0,0,1,0,0); ov.clearRect(0,0,$('ov').width,$('ov').height); ov.restore();   // every pixel, whatever the browser's bars have done to the width
   if (L.arms.on) for (const a of D.arms) line(a,2,L.arms.c,1.4,dim*.6*fade(z,1.5,6)*(1-fade(z,90,220)));
@@ -939,8 +940,8 @@ function tick(t) {
     // move toward the target in step with the zoom, so it stays on screen
     cam.d=a.d*Math.pow(b.d/a.d,e); const s=Math.abs(b.d-a.d)<.01*a.d?e:(cam.d-a.d)/(b.d-a.d);
     cam.t=mix(a.t,b.t,clamp(s,0,1)); cam.yaw=a.yaw+(b.yaw-a.yaw)*e; cam.pitch=a.pitch+(b.pitch-a.pitch)*e; cam.roll=a.roll+(b.roll-a.roll)*e; cam.z=a.z*Math.pow(b.z/a.z,e); lens(); dirty=true; if (u>=1) { const s=goal.sky; goal=null; if (s) { sky=s; stand(); } } }
-  else if (sky) { righten(t); if (sky.to && (free()||Math.abs(sky.to[1])>POLE)) { const g=skyFrame(...sky.to).los, o=skyAxes().los; swing(o,g,still?1:1-Math.exp(-dt*.007)); if (Math.hypot(...cross(o,g))<2e-4) { sky.to=null; sky.at=performance.now(); } stand(); } else if (sky.to) { const k=still?1:1-Math.exp(-dt*.007), da=((sky.to[0]-sky.ra)%360+540)%360-180, dd=sky.to[1]-sky.dec; sky.ra+=da*k; sky.dec+=dd*k; if (Math.abs(da)+Math.abs(dd)<.01) sky.to=null; stand(); } }
-  else if (cam.roll||(cam.z||1)!==1) { cam.roll=Math.abs(cam.roll)<.002?0:cam.roll*.88; cam.z=Math.abs(cam.z-1)<.004?1:1+(cam.z-1)*.88; lens(); dirty=true; }   // a flight was interrupted
+  else if (sky) { righten(t); if (sky.to && (free()||Math.abs(sky.to[1])>POLE)) { const g=skyFrame(...sky.to).los, o=skyAxes().los; swing(o,g,still?1:1-Math.exp(-dt*.007)); if (Math.hypot(...cross(o,g))<Math.min(2e-4,.5/F)) { sky.to=null; sky.at=performance.now(); } stand(); } else if (sky.to) { const k=still?1:1-Math.exp(-dt*.007), da=((sky.to[0]-sky.ra)%360+540)%360-180, dd=sky.to[1]-sky.dec; sky.ra+=da*k; sky.dec+=dd*k; if (Math.abs(da)+Math.abs(dd)<Math.min(.01,.5/F/DEG)) sky.to=null; stand(); } if (!sky.to && sky.then) { const f=sky.then; sky.then=null; f(); } }
+  else if ((cam.roll&&!(cam.keep>cam.d))||(cam.z||1)!==1) { cam.keep=0; cam.roll=Math.abs(cam.roll)<.002?0:cam.roll*.88; cam.z=Math.abs(cam.z-1)<.004?1:1+(cam.z-1)*.88; lens(); dirty=true; }   // a flight was interrupted
   else if (spin) { cam.yaw += dt*.00006; dirty = true; }
   if (playing) { const y=year+dt*(Math.abs(year)>-1?.55:1); if (y>=14950) stopPlay(); setYear(y); }
   if (picked && picked.k!=='con' && picked.k!=='ref' && !goal && !sky) {   // glide the held object to the center and keep it there
@@ -1003,6 +1004,7 @@ function zoom(f, x=W/2, y=H/2) {
   if (f>1) { if (cam.d>50) cam.t = mix(cam.t, GC, clamp((1-1/f)*2,0,1)); }
   dirty = true;
 }
+const orbit = (x,y) => { const c=Math.cos(cam.roll||0), q=Math.sin(cam.roll||0); cam.yaw -= x*c+y*q; cam.pitch = clamp(cam.pitch+y*c-x*q,-1.5707,1.5707); };   // x right, y down on the screen, even when the view is slanted
 const half = x => split() ? (((x-X0)%W)+W)%W : x;       // which spot in one eye's picture
 const pan = (dx,dy,keep) => { if (sky) return look(dx,dy); if (!keep) lock=null; if (picked && chosen) return; if (picked) hold(null); const b=basis(), k=cam.d/F; cam.t = cam.t.map((v,i)=>v-b.rt[i]*dx*k+b.up[i]*dy*k); const o=Math.hypot(...cam.t.map((v,i)=>v-GC[i])); if (o>30000) cam.t = mix(GC,cam.t,30000/o); dirty = true; };
 const touch = () => { spin=false; goal=null; focus=null; };
@@ -1023,14 +1025,14 @@ st.addEventListener('pointerdown', e => { if (e.isPrimary) pts.clear(); /* a fir
 st.addEventListener('pointermove', e => {
   const o = pts.get(e.pointerId); if (!o) { if (e.pointerType==='mouse'&&!goal) show(nearest(half(e.clientX),e.clientY-st.getBoundingClientRect().top,34)); return; } const dx=e.clientX-o[0], dy=e.clientY-o[1]; moved += Math.abs(dx)+Math.abs(dy);
   pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if (pts.size===1) { show(null); if (sky) look(dx,dy,half(o[0])+dx,e.clientY-st.getBoundingClientRect().top); else if ((e.shiftKey||e.buttons===2)!==moving) pan(dx,dy); else { cam.yaw -= dx*.006; cam.pitch = clamp(cam.pitch+dy*.006,-1.5707,1.5707); dirty = true; } }
+  if (pts.size===1) { show(null); if (sky) look(dx,dy,half(o[0])+dx,e.clientY-st.getBoundingClientRect().top); else if ((e.shiftKey||e.buttons===2)!==moving) pan(dx,dy); else { orbit(dx*.006,dy*.006); dirty = true; } }
   else if (!pinchDue) { pinchDue = true; requestAnimationFrame(doPinch); }
 });
 const lift = e => { const one = pts.size===1; try { doPinch(); } finally { pts.delete(e.pointerId); startTwo(); } if (one && moved<8 && e.type==='pointerup') tap(e.clientX,e.clientY-st.getBoundingClientRect().top,e.timeStamp); };
 st.addEventListener('pointerup', lift); st.addEventListener('pointercancel', lift);
 st.addEventListener('contextmenu', e => e.preventDefault()); st.addEventListener('selectstart', e => e.preventDefault());
 st.addEventListener('wheel', e => { e.preventDefault(); spin=false; goal=null; if (e.timeStamp-wheelAt>300) focus=null; wheelAt=e.timeStamp; zoom(Math.exp(clamp(e.deltaY,-120,120)*.0018),half(e.clientX),e.clientY-st.getBoundingClientRect().top); }, {passive:false});
-st.addEventListener('keydown', e => { const k={ArrowLeft:()=>sky?look(60,0):cam.yaw-=.08,ArrowRight:()=>sky?look(-60,0):cam.yaw+=.08,ArrowUp:()=>sky?look(0,60):cam.pitch=clamp(cam.pitch+.08,-1.57,1.57),ArrowDown:()=>sky?look(0,-60):cam.pitch=clamp(cam.pitch-.08,-1.57,1.57),'+':()=>zoom(.85),'=':()=>zoom(.85),'-':()=>zoom(1.18)}[e.key]; if (k) { e.preventDefault(); touch(); k(); dirty=true; } });
+st.addEventListener('keydown', e => { const k={ArrowLeft:()=>sky?look(60,0):orbit(.08,0),ArrowRight:()=>sky?look(-60,0):orbit(-.08,0),ArrowUp:()=>sky?look(0,60):orbit(0,.08),ArrowDown:()=>sky?look(0,-60):orbit(0,-.08),'+':()=>zoom(.85),'=':()=>zoom(.85),'-':()=>zoom(1.18)}[e.key]; if (k) { e.preventDefault(); touch(); k(); dirty=true; } });
 
 const shown = o => o.k==='sun'||o.k==='gc' ? true : o.k==='con' ? false : o.k==='ref' ? !!(B&&Math.hypot(...B.eye)<.3&&(o===EQUINOX?S.equator.on:S.axis.on)) : (L[o.k].on && !(o.k==='clusters'&&maxAge<10&&o.age>maxAge) && !(o.k==='stars'&&(Math.hypot(...B.eye)>2||tooFaint(o))));
 function tap(x,y,when) {
@@ -1094,6 +1096,17 @@ const fit = o => { const a=Math.max(...o.stars.map(q=>Math.acos(clamp(dot(norm(q
 /* from the Sun's view, finding something turns you to face it; out in space it takes you there */
 const zoomFor = o => { const P=L.photo.on&&(o.pix||(o.host&&o.host.pix)); return P ? clamp(.62*Math.min(W,H-200)/(F0*P.wide*DEG),1,MAXZ) : o.rh ? clamp(.13*Math.min(W,H-200)*Math.hypot(...o.p)/(F0*o.rh),1,MAXZ) : 1; };
 function arrive(o) { if (!sky && flat(o)) goSky(...radec(o.p),zoomFor(o)); else if (!sky && (o.k==='con'||o.k==='ref')) goSky(...radec(o.p), o.k==='con'?fit(o):1); else if (sky && o.k==='con') { const z=fit(o); goSky(...radec(o.p),z); } else if (sky && zoomFor(o)>(cam.z||1)) goSky(...radec(o.p),zoomFor(o)); else if (sky) { if (o.k!=='sun') sky.to=radec(o.p); dirty=true; } else $('fly').onclick(); }
+/* From the Sun you can only turn your head. Rotate leaves the Sun along the line of sight, zooming out just as fast as it moves in, so the object keeps its size and slant while it
+   turns from something far and magnified into something near. After that a drag swings around it, and its depth shows. */
+const turnable = o => ['clusters','glob','sat','gc'].includes(o.k) && solid(o);
+function around(o) {
+  if (!sky || !o) return; const [a,d]=radec(o.p), off=Math.acos(clamp(dot(skyAxes().los,norm(o.p)),-1,1)); spin=false;
+  if (off>Math.min(3e-4,1/F)) { sky.roll=null; sky.to=[a,d]; sky.then=()=>{ if (picked===o) around(o); }; dirty=true; return; }
+  const D=Math.hypot(...o.p), p=facing(a,d), roll=p.roll+(sky.tilt||0)*DEG, z=cam.z||1, f=flyDist(o); remember();
+  Object.assign(cam,{t:[...o.p],yaw:p.yaw,pitch:p.pitch,roll,d:D});
+  flyTo({t:[...o.p],yaw:p.yaw,pitch:p.pitch,roll,d:Math.min(D, D/z>f*2.5 ? f*(o.k==='glob'?2:1.2) : Math.max(D/z,f*.3))},false); if (goal) goal.ms=2200; cam.keep=D*3; setDrag(false);
+}
+$('turn').onclick = () => around(picked);
 $('from').onclick = () => { if (picked) { const o=picked; goSky(...radec(o.p),zoomFor(o)); } };
 $('back').onclick = goBack;
 /* leave the Sun and look at a constellation from a quarter turn away, to see how deep it is */
