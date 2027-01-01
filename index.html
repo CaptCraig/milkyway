@@ -84,7 +84,7 @@ body:has(#what:not([hidden])) #card{bottom:calc(var(--lift) + 76px)}
 #sheet label.row small{display:block;color:var(--dim);font-size:13px;line-height:1.25}
 #sheet input[type=checkbox]{width:20px;height:20px;accent-color:var(--c,var(--hot))}
 #find{width:100%;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0c0914}
-#hits button{display:block;width:100%;text-align:left;border-radius:8px;margin-top:4px;overflow:hidden;text-overflow:ellipsis}
+#hits button{display:block;width:100%;text-align:left;border-radius:8px;margin-top:4px;height:auto;min-height:44px;padding-top:6px;padding-bottom:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 #open2{position:fixed;right:16px;top:64px}
 #open4{position:fixed;right:92px;top:64px}
 #back{position:fixed;left:16px;top:88px}
@@ -131,7 +131,7 @@ body:has(#sheet:not([hidden]),#sheet2:not([hidden]),#sheet3:not([hidden]),#sheet
 #kinds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 #kinds button{padding:0 12px;font-size:15px}
 #hits{overflow-y:auto}
-#hits small{display:block;color:var(--dim);font-size:13px;line-height:1.2}
+#hits small{display:block;color:var(--dim);font-size:13px;line-height:1.3;white-space:normal}
 #hits p{margin:8px 0;color:var(--dim);font-size:15px}
 #age{width:100%;height:32px}
 .bar{height:6px;border-radius:3px;background:linear-gradient(90deg,#69c6ff,#e9ecff 50%,#ff9a62)}
@@ -702,7 +702,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = '0c329a0ece';
+const BUILD = '5fdbe3b7cb';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
