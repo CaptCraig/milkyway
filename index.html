@@ -319,9 +319,9 @@ const SIM = {
   'NGC 6205':{ra:250.423, de:36.460, rc:.62, c:1.53, e:.11, stars:9000, dot:.42, fly:.06}
 };
 /* Wide-field pictures hung in space, one per object, made from sky surveys. Key: Messier number, or n, i, b and a number for NGC, IC and Barnard.
-   [width of the square in degrees, RA and Dec of its center, survey, turn in degrees (optional), file (optional), credit (optional)]
+   [width of the square in degrees, RA and Dec of its center, survey, turn in degrees (optional), file (optional), credit (optional), its page (optional)]
    North is up and east is left before any turn. The files are sky/m42.jpg and so on, with black, feathered edges. */
-const PIX = {"n4755":[0.3,193.415,-60.365,"D"],
+const PIX = {"n4755":[0.113,193.42258,-60.36591,"",0,"","ESO/Y. Beletsky","https://www.eso.org/public/images/eso0940a/"],
   "n869":[1.3,35.18,57.13,"D"],
   "n457":[0.5,19.88,58.28,"D"],
   "n7789":[0.55,359.35,56.71,"D"],
@@ -472,7 +472,8 @@ const PIX = {"n4755":[0.3,193.415,-60.365,"D"],
   "lmc":[10,80.2,-68.7,"D"],
   "smc":[5,14.0,-72.8,"D"]};
 const SURVEY = {D:['Digitized Sky Survey','DSS2'], S:['Sloan Digital Sky Survey','SDSS9'], P:['Pan-STARRS1 survey','PanSTARRS/DR1']};
-const CLOSEUP = {"NGC 1952":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
+const CLOSEUP = {"NGC 4755":"https://www.eso.org/public/images/eso0940c/",
+  "NGC 1952":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/",
   "NGC 6523":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/",
   "NGC 6611":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/",
   "NGC 6618":"https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/",
@@ -582,10 +583,10 @@ attribute vec2 q; uniform vec3 c,a,b,rt,up,fw; uniform vec2 f; uniform float ex,
 void main(){ vec3 d=c+a*q.x+b*q.y; float w=dot(d,fw); k=q;
   gl_Position=vec4((dot(d,rt)+ex*w*(1./cd-1./max(w,cd*.4)))*f.x,dot(d,up)*f.y,0.,w); }`));
   gl.attachShader(tex.prog, sh(gl.FRAGMENT_SHADER, `
-precision mediump float; varying vec2 k; uniform sampler2D t; uniform float al,mono;
-void main(){ vec3 v=texture2D(t,.5-.5*k).rgb; v=max(v-.008,0.)*smoothstep(1.,.96,length(k))*al;
+precision mediump float; varying vec2 k; uniform sampler2D t; uniform float al,mono,sq;
+void main(){ vec3 v=texture2D(t,.5-.5*k).rgb; v=max(v-.008,0.)*smoothstep(1.,.96,sq>.5?max(abs(k.x),abs(k.y)):length(k))*al;
   gl_FragColor=vec4(mix(v,vec3(dot(v,vec3(.3,.5,.2))),mono),1.); }`));
-  gl.linkProgram(tex.prog); for (const u of ['c','a','b','rt','up','fw','f','ex','cd','al','mono']) tex[u] = gl.getUniformLocation(tex.prog,u);
+  gl.linkProgram(tex.prog); for (const u of ['c','a','b','rt','up','fw','f','ex','cd','al','mono','sq']) tex[u] = gl.getUniformLocation(tex.prog,u);
   tex.at = gl.getAttribLocation(tex.prog,'q'); tex.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,tex.quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 }
 /* rows: flat x,y,z,r,g,b,a,size */
@@ -701,7 +702,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = '1a2b77c592';
+const BUILD = '0c329a0ece';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
@@ -833,10 +834,11 @@ function layer(k, al, mn, mx, soft, flat=0, count=1e9, first=0) {
   if (end>at) gl.drawArrays(gl.POINTS,at,end-at);
 }
 /* ---------- real pictures, hung in space where each object is ---------- */
-const pix = Object.entries(PIX).map(([m,[wide,ra,de,from,turn=0,file,credit]]) => {
+const pix = Object.entries(PIX).map(([m,[wide,ra,de,from,turn=0,file,credit,page]]) => {
   const n = {oc:'NGC 5139',tuc:'NGC 104',lmc:'LMC',smc:'SMC'}[m] || (/^[nib]\d/.test(m) ? {n:'NGC ',i:'IC ',b:'Barnard '}[m[0]]+m.slice(1) : 'M'+m), o = objs.find(o=>o.n===n||o.id===n||MNUM[o.n]===n); if (!o) return null;
   const f = skyFrame(ra,de), D = Math.hypot(...(o.p0||o.p)), h = Math.tan(wide/2*DEG)*D, c = Math.cos(turn*DEG), q = Math.sin(turn*DEG);
-  return o.pix = {o, src:file||`sky/${/^[nib]\d/.test(m)?'':'m'}${m}.jpg`, credit, from, wide, ra, de, los:f.los, h, c:f.los.map(v=>v*D), a:f.E.map((v,i)=>(c*v-q*f.N[i])*h), b:f.N.map((v,i)=>(c*v+q*f.E[i])*h), show:0, ramp:0, used:0};
+  if (o.n==='NGC 4755') f.los.forEach((v,i)=>o.p[i]=v*D);   // its catalog place is rounded; this centers it in the picture
+  return o.pix = {o, src:file||`sky/${/^[nib]\d/.test(m)?'':'m'}${m}.jpg`, credit, page, from, wide, ra, de, los:f.los, h, c:f.los.map(v=>v*D), a:f.E.map((v,i)=>(c*v-q*f.N[i])*h), b:f.N.map((v,i)=>(c*v+q*f.E[i])*h), show:0, ramp:0, used:0};
 }).filter(Boolean);
 /* these sit inside a neighbor's picture */
 for (const [n,host] of [['M43','M42'],['M32','M31'],['M110','M31'],['NGC 884','NGC 869']]) { const o=objs.find(o=>MNUM[o.n]===n||o.n===n), h=objs.find(o=>o.n===host||MNUM[o.n]===host); if (o&&h) { o.host=h; o.p.guest=true; } }
@@ -879,7 +881,7 @@ function drawPix(e) {
   const list = pix.filter(P=>P.vis&&P.show>0); if (!list.length) return;
   gl.useProgram(tex.prog); gl.bindBuffer(gl.ARRAY_BUFFER,tex.quad); gl.enableVertexAttribArray(tex.at); gl.vertexAttribPointer(tex.at,2,gl.FLOAT,false,0,0);
   for (const k of ['rt','up','fw']) gl.uniform3fv(tex[k],B[k]); gl.uniform2f(tex.f,2*F/W,2*F/H); gl.uniform1f(tex.cd,conv); gl.uniform1f(tex.ex,e*depth*conv/(cam.z||1)); gl.uniform1f(tex.mono,mode==='ana'?1:0);
-  for (const P of list) { gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.uniform3fv(tex.c,P.d); gl.uniform3fv(tex.a,P.a); gl.uniform3fv(tex.b,P.b); gl.uniform1f(tex.al,P.show); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  for (const P of list) { gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.uniform3fv(tex.c,P.d); gl.uniform3fv(tex.a,P.a); gl.uniform3fv(tex.b,P.b); gl.uniform1f(tex.al,P.show); gl.uniform1f(tex.sq,P.credit?1:0); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
   gl.useProgram(prog);
 }
 const filled = o => { const P=(o.host||o).pix; return !!P && P.show>.5 && P.px>(o.host?400:110); };   // the picture itself marks the spot
@@ -989,7 +991,7 @@ function draw() {
     });
     gl.colorMask(true,true,true,true);
   }
-  if (picked) { const P=(picked.host||picked).pix, v=P?P.show:0, m=picked.rc||picked.k==='sat'?picked.cloud||0:0, t=v>.5&&v>=m&&P.px>40?'Real picture':m>.5?'3D model, stars invented':picked.k==='clusters'&&!picked.rc&&solid(picked)&&L.stars.on&&!sky&&away(picked)<.06?'Real stars, in 3D':''; if ($('what').textContent!==t) { $('what').textContent=t; $('what').hidden=!t; } }
+  if (picked) { const P=(picked.host||picked).pix, v=P?P.show:0, m=picked.rc||picked.k==='sat'?picked.cloud||0:0, t=v>.5&&v>=m&&P.px>40?'Real picture'+(P.credit?': '+P.credit:''):m>.5?'3D model, stars invented':picked.k==='clusters'&&!picked.rc&&solid(picked)&&L.stars.on&&!sky&&away(picked)<.06?'Real stars, in 3D':''; if ($('what').textContent!==t) { $('what').textContent=t; $('what').hidden=!t; } }
   $('turn').hidden = !(sky && picked && turnable(picked));
   if (picked) { const shot=flat(picked); $('from').textContent = shot?'See its picture':'From the Sun'; $('from').hidden = shot ? !!sky&&filled(picked) : !!sky||picked.k==='sun'; const q=proj(picked.p); $('fly').hidden = picked.k==='ref'||!solid(picked) ? true : picked.k==='con' ? false : sky ? picked.k==='sun' : away(picked)<=flyDist(picked)*1.05 && !(L.photo.on && (picked.pix||picked.host) && picked!==PLEI && !(picked.rc&&L.sim.on) && dot(norm(picked.p),norm(picked.p.map((v,i)=>v-B.eye[i])))<.95) && !!q && q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H; }   // nothing to do when already there
   ov.save(); ov.setTransform(1,0,0,1,0,0); ov.clearRect(0,0,$('ov').width,$('ov').height); ov.restore();   // every pixel, whatever the browser's bars have done to the width
@@ -1162,7 +1164,7 @@ function creditLine(o) {
   const P = o && (o.pix||(o.host&&o.host.pix)), e = $('pic'); e.hidden = !P; if (!P) return; e.replaceChildren();
   const add = (t,href) => { if (!href) return e.append(t); const a=document.createElement('a'); a.textContent=t; a.href=href; a.target='_blank'; a.rel='noopener'; e.append(a); };
   const [name,hips] = SURVEY[P.from[0]]||[]; add('Picture: ');
-  if (P.credit) add(P.credit); else { add(name, `https://aladin.cds.unistra.fr/AladinLite/?survey=CDS/P/${hips}/color${hips[0]==='P'?'-i-r-g':''}&target=${P.ra}%20${P.de}&fov=${P.wide}`); if (P.from[1]) add(P.from[1]==='i' ? ', bright center from its infrared plates' : ', bright center from a newer survey'); }
+  if (P.credit) { add(P.credit,P.page); add(' (CC BY 4.0), edges darkened'); } else { add(name, `https://aladin.cds.unistra.fr/AladinLite/?survey=CDS/P/${hips}/color${hips[0]==='P'?'-i-r-g':''}&target=${P.ra}%20${P.de}&fov=${P.wide}`); if (P.from[1]) add(P.from[1]==='i' ? ', bright center from its infrared plates' : ', bright center from a newer survey'); }
   if (CLOSEUP[o.n]) { add('. '); add(o.n==='NGC 5139'?'Close-up by ESO':'Close-up by Hubble', CLOSEUP[o.n]); }
 }
 function pick(o) {
