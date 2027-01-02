@@ -821,7 +821,7 @@ const split = () => mode==='par'||mode==='x';
 const small = Math.min(screen.width, screen.height), PPI = navigator.maxTouchPoints>1 ? (small<760 ? 160 : 132) : 100;
 const sep = {par:2.4, x:2.6}; let X0 = 0;
 /* Every new build wipes everything this page has ever stored, before any of it is read: settings, saved setup, 3D spacing, all of it */
-const BUILD = '0727801a61';
+const BUILD = '726ff753b2';
 try { if (localStorage.getItem('mw-build')!==BUILD) { for (const k of Object.keys(localStorage)) if (k.startsWith('mw-')) localStorage.removeItem(k); localStorage.setItem('mw-build',BUILD); } } catch {}
 try { Object.assign(sep, JSON.parse(localStorage.getItem('mw-sep')||'{}')); } catch {}
 /* sky: standing at the Sun, looking out at {ra,dec} with north up, except near the poles (tilt, degrees). cam follows it, so everything else works unchanged. */
@@ -1041,21 +1041,23 @@ const turnSay = o => 'about '+Number(o.turn.toPrecision(o.turn<20?1:2)).toLocale
 /* the axis, with a curled arrow showing which way it turns. Right-hand rule: thumb along the axis, fingers the way the stars go */
 const phase = o => TM.t ? 2*Math.PI*((TM.t/o.turn)%1) : 0;
 function spinAxis(o, half, alpha) {
-  const A=o.axis, at=k=>o.p.map((v,i)=>v+A[i]*half*k), u=norm(cross(A,Math.abs(A[2])<.9?[0,0,1]:[1,0,0])), w=cross(A,u), R=half*.15, c=at(.84), ph=phase(o), P=(t,r=R,up=0)=>c.map((v,i)=>v+r*(Math.cos(t+ph)*u[i]+Math.sin(t+ph)*w[i])+A[i]*up), arc=[];
-  segs([...at(-1),...at(1)],S.spins.c,1.8,alpha); for (let t=.5;t<5.6;t+=.2) arc.push(...P(t),...P(t+.2)); const e=5.7; arc.push(...P(e),...P(e-.55,R*1.28),...P(e),...P(e-.55,R*.72)); segs(arc,S.spins.c,1.8,alpha);
+  const A=o.axis, at=k=>o.p.map((v,i)=>v+A[i]*half*k), u=norm(cross(A,Math.abs(A[2])<.9?[0,0,1]:[1,0,0])), w=cross(A,u), R=half*.26, c=at(.8), ph=phase(o), P=(t,r=R,up=0)=>c.map((v,i)=>v+r*(Math.cos(t+ph)*u[i]+Math.sin(t+ph)*w[i])+A[i]*up), arc=[];
+  segs([...at(-1),...at(1)],S.spins.c,2,alpha); for (let t=.5;t<5.6;t+=.2) arc.push(...P(t),...P(t+.2)); const e=5.7; arc.push(...P(e),...P(e-.6,R*1.38),...P(e),...P(e-.6,R*.62)); segs(arc,S.spins.c,2.4,alpha);
   return at(1);
 }
-const spinFrom = o => o===picked ? 34 : sky ? 1e9 : .2*Math.min(W,H);
-const spinHalf = (o, far) => { const w=away(o), px=o.half*F/w; return far ? Math.max(o.half,26*w/F) : px>spinFrom(o) && w>o.half*.25 ? o.half : 0; };
-function spinAxes() { for (const o of SPUN) { o.tip=null; if (!L[o.k].on || !alive(o)) continue; const far=!sky&&S.spinall.on&&cam.d>(TM.on?.15:1), h=spinHalf(o,far); if (!h || !(S.spins.on||far)) continue; if (!proj(o.p)) continue; o.tip=spinAxis(o,h,far?.85:.1+.75*fade(h*F/away(o),spinFrom(o),spinFrom(o)*1.6)*(o===picked||!picked?1:.6)); o.tipFar=far&&o.half<h; } }
+/* one switch shows them all. From far away they are drawn big enough to see; beside a cluster you have selected, only its own */
+function spinAxes() {
+  const px=o=>o.half*F/away(o), only = !sky && picked && picked.turn && px(picked)>60 ? picked : null;
+  for (const o of SPUN) { o.tip=null; if (!S.spins.on || !L[o.k].on || !alive(o) || only&&o!==only || away(o)<o.half*.25 || !proj(o.p)) continue;
+    const n=px(o), h=Math.max(o.half,34*away(o)/F); o.tip=spinAxis(o,h,o===picked||!picked?.9:.65); o.tipFar = n<(o===picked?34:.2*Math.min(W,H)); }
+}
 const conOn = new Set(), S = {
   names:   {on:true,  c:'#9db4ff', t:'Constellation names', s:'For the lines that are on'},
   ecliptic:{on:false, c:'#ffd66b', t:'Ecliptic', s:'The Sun’s yearly path, and the plane of Earth’s orbit'},
   equator: {on:false, c:'#6fe0d0', t:'Celestial equator', s:'Above Earth’s equator, with the March equinox'},
   axis:    {on:false, c:'#ff9ac2', t:'Earth’s axis', s:'Runs out past Polaris, and marks the poles, NCP and SCP. With the date slider on, also the circle they trace in about 26,000 years'},
   galaxis: {on:false, c:'#b8a4ff', t:'Galactic axis', s:'What the whole galaxy turns around, and its poles, NGP and SGP'},
-  spins:   {on:true,  c:'#ffb066', t:'Cluster spin axes, up close', s:'When you select or fly to one of the '+SPUN.length+' clusters whose turning has been measured. The curled arrow shows which way'},
-  spinall: {on:false, c:'#ffb066', t:'Cluster spin axes, from afar', s:'All '+SPUN.length+' at once, drawn much too big'},
+  spins:   {on:false, c:'#ffb066', t:'Cluster spin axes', s:'For the '+SPUN.length+' clusters whose turning has been measured. The curled arrow shows which way. Drawn extra big from far away'},
   date:    {on:false, c:'#ffffff', t:'Date slider', s:'10,950 BC to AD 14,950. Stars drift too'}
 };
 const cross2 = (o, color, a) => each((e,tint) => { const q=proj(o.p); if (!q) return; const x=q[0]+shift(e,q[2]); ov.beginPath(); ov.moveTo(x-7,q[1]); ov.lineTo(x+7,q[1]); ov.moveTo(x,q[1]-7); ov.lineTo(x,q[1]+7); ov.strokeStyle=tint||color; ov.lineWidth=2; ov.globalAlpha=a; ov.stroke(); ov.globalAlpha=1; });
@@ -1515,8 +1517,8 @@ function visit(i) {
   flyTo({t:[...o.p],yaw:Math.atan2(-o.p[1],-o.p[0])+.9,pitch:clamp(Math.asin(-o.p[2]/r)+.15,-.8,.8),d},false); if (goal) { goal.hop=Math.max(1,.8*sep/Math.sqrt(from*d)); goal.slow=goal.hop>1.5||from>d*20?4200:2600; }
   spin=!still; paintTour();
 }
-function startTour() { if (TM.on) closeTime(); if (S.date.on) showTime(false); toggleFind(false); visit(0); }
-function endTour() { stop=-1; paintTour(); }
+function startTour() { if (TM.on) closeTime(); if (S.date.on) showTime(false); toggleFind(false); if (stop<0) autoLines(['spins']); visit(0); }
+function endTour() { if (stop>=0) autoLines(false); stop=-1; paintTour(); }
 $('tourPrev').onclick = () => { if (stop>0) visit(stop-1); };
 $('tourNext').onclick = () => { if (stop<TOUR.length-1) return visit(stop+1); endTour(); $('views').querySelector('button').onclick(); };
 $('tour').querySelector('.x').onclick = endTour;
@@ -1570,8 +1572,8 @@ function paintTime() {
   for (const b of $('tmRates').children) b.setAttribute('aria-pressed',+b.dataset.r===TM.rate); if (TM.on) sayTime();
   TM.on ? document.body.style.setProperty('--lift',($('tm').offsetHeight+80)+'px') : stop<0 && document.body.style.removeProperty('--lift'); dirty=true;
 }
-function autoLines(on) { for (const k of on?['axis','spinall']:TM.auto) if (S[k].on!==on) { S[k].on=$('line-'+k).checked=on; if (on) TM.auto.push(k); } if (!on) TM.auto=[]; }
-function openTime() { if (TM.on) return closeTime(); if (S.date.on) showTime(false); if (stop>=0) endTour(); buildTime(); for (const m of [...TM.list,...TM.far]) m.o.p.forEach((v,i)=>m.o.home[i]=v); TM.on=true; TM.t=0; TM.dir=0; if (sky||cam.d>120) { hold(null); lock=null; flyTo(VIEWS[Object.keys(VIEWS)[0]]); } TM.on=true; autoLines(true); paintTime(); }
+function autoLines(on) { for (const k of on||TM.auto) if (S[k].on!==!!on) { S[k].on=$('line-'+k).checked=!!on; if (on) TM.auto.push(k); } if (!on) TM.auto=[]; dirty=true; }
+function openTime() { if (TM.on) return closeTime(); if (S.date.on) showTime(false); if (stop>=0) endTour(); buildTime(); for (const m of [...TM.list,...TM.far]) m.o.p.forEach((v,i)=>m.o.home[i]=v); TM.on=true; TM.t=0; TM.dir=0; if (sky||cam.d>120) { hold(null); lock=null; flyTo(VIEWS[Object.keys(VIEWS)[0]]); } TM.on=true; autoLines(['axis','spins']); paintTime(); }
 function resetTime() { TM.dir=0; if (TM.t) setTime(0); paintTime(); }
 function closeTime() { TM.on=false; autoLines(false); TM.dir=0; if (TM.t) setTime(0); paintTime(); }
 for (const [t,r] of [['Earth’s wobble',.0065],['Clusters',1],['Galaxy',8]]) { const b=document.createElement('button'); b.textContent=t; b.dataset.r=r; b.onclick=()=>{ TM.rate=r; paintTime(); }; $('tmRates').append(b); }
